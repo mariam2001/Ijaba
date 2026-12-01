@@ -1,6 +1,6 @@
 # Ijaba — Privacy Policy / سياسة الخصوصية
 
-_Last updated: 20 November 2026_
+_Last updated: 1 December 2026_
 
 ## English
 
@@ -16,8 +16,8 @@ third party. You can pick a city by hand instead of using GPS; the city list
 is part of the app, so even the city name is looked up on your phone.
 
 **What stays on your phone:** your settings, your location, the duas you
-bookmark or write yourself, and the dates you finished a set of duas (shown
-only to you, in the app). They are stored in the app's private storage, are
+bookmark or write yourself, and which windows' duas you finished and when
+(shown only to you, in the app). They are stored in the app's private storage, are
 not included in device backups, and are deleted when you uninstall the app.
 
 **Notifications** are scheduled by the app on your phone, using Android's
@@ -45,7 +45,7 @@ with a new date.
 
 **موقعك** يُستخدم على هاتفك فقط لحساب مواقيت الصلاة وأوقات الإجابة، ولا يُرسل إلى أي جهة — لا إلينا ولا إلى غيرنا. ويمكنك اختيار مدينتك يدويًا بدل الـGPS؛ وقائمة المدن جزء من التطبيق، فحتى اسم المدينة يُحدَّد على هاتفك.
 
-**ما يبقى على هاتفك:** إعداداتك، وموقعك، والأدعية التي تحفظها أو تكتبها بنفسك، وتواريخ الأيام التي أتممت فيها أدعيتك (تظهر لك وحدك داخل التطبيق). تُحفظ في مساحة التطبيق الخاصة، ولا تدخل في النسخ الاحتياطية للجهاز، وتُحذف عند إزالة التطبيق.
+**ما يبقى على هاتفك:** إعداداتك، وموقعك، والأدعية التي تحفظها أو تكتبها بنفسك، وما أتممته من أدعية النوافذ ومتى (يظهر لك وحدك داخل التطبيق). تُحفظ في مساحة التطبيق الخاصة، ولا تدخل في النسخ الاحتياطية للجهاز، وتُحذف عند إزالة التطبيق.
 
 **التنبيهات** يجدولها التطبيق على هاتفك عبر خدمات المنبّه والإشعارات في أندرويد، ولا يغادر محتواها هاتفك.
 
