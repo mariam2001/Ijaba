@@ -20,6 +20,9 @@ class TasbihCounter extends StatefulWidget {
   final int target;
   final VoidCallback onTap;
 
+  /// The ring's diameter, in design pixels.
+  static const size = 98.0;
+
   @override
   State<TasbihCounter> createState() => _TasbihCounterState();
 }
@@ -44,9 +47,14 @@ class _TasbihCounterState extends State<TasbihCounter>
     ),
   ]).animate(_press);
 
+  /// Whether the figure last went up (it rolls up) or back (it rolls down,
+  /// as on a reset).
+  bool _rising = true;
+
   @override
   void didUpdateWidget(TasbihCounter old) {
     super.didUpdateWidget(old);
+    if (widget.count != old.count) _rising = widget.count > old.count;
     if (widget.count > old.count && !Motion.reduced(context)) {
       _press.forward(from: 0);
       if (widget.count == widget.target) _halo.forward(from: 0);
@@ -68,7 +76,7 @@ class _TasbihCounterState extends State<TasbihCounter>
       LocaleKeys.dua_of_count,
       namedArgs: {'total': localizedDigits(widget.target, language)},
     );
-    final size = 98.r;
+    final size = TasbihCounter.size.r;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -136,7 +144,7 @@ class _TasbihCounterState extends State<TasbihCounter>
                                   opacity: animation,
                                   child: SlideTransition(
                                     position: Tween(
-                                      begin: const Offset(0, 0.35),
+                                      begin: Offset(0, _rising ? 0.35 : -0.35),
                                       end: Offset.zero,
                                     ).animate(animation),
                                     child: child,

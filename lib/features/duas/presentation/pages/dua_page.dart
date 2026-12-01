@@ -20,7 +20,8 @@ import 'package:ijaba/features/duas/presentation/dua_selection.dart';
 import 'package:ijaba/features/duas/presentation/widgets/dua_header.dart';
 import 'package:ijaba/features/duas/presentation/widgets/dua_view.dart';
 import 'package:ijaba/features/duas/presentation/widgets/tasbih_counter.dart';
-import 'package:ijaba/features/progress/presentation/controller/dua_days_controller.dart';
+import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
+import 'package:ijaba/features/windows/presentation/controller/today_windows_controller.dart';
 import 'package:ijaba/generated/locale_keys.g.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -80,6 +81,9 @@ class _DuaSequence extends HookConsumerWidget {
     // Taps so far, per dua — kept when going back to an earlier one.
     final counts = useState(const <String, int>{});
     final now = ref.watch(clockProvider).value ?? DateTime.now();
+    // Kept alive while reading (opened from an alert, Home isn't built):
+    // which day a finished window counts for, and which prayer's.
+    final today = ref.watch(todayWindowsProvider).value;
     final saved = ref.watch(savedDuasProvider);
     // Shows "اكتمل التسبيح" for a moment: fades in, stays, fades out.
     final toast = useAnimationController(
@@ -98,27 +102,24 @@ class _DuaSequence extends HookConsumerWidget {
     final dua = duas[min(index.value, duas.length - 1)];
     final count = counts.value[dua.id] ?? 0;
 
-    void countOne() {
-      if (count >= dua.repeat) return;
-      counts.value = {...counts.value, dua.id: count + 1};
-      if (count + 1 == dua.repeat) {
-        HapticFeedback.mediumImpact();
-        // "اكتمل التسبيح" for a dhikr said more than once.
-        if (dua.repeat > 1) toast.forward(from: 0);
-      } else {
-        HapticFeedback.selectionClick();
-      }
-    }
-
     // The last dua's "Next" finishes: the completion screen, then back to
     // where the Dua screen was opened from.
     final completion = Completion.of(selection, duas.length);
     final last = index.value >= duas.length - 1;
     Future<void> finish() async {
-      // Lights today in the week on Home, and counts in Settings.
-      final nth = await ref
-          .read(duaDaysProvider.notifier)
-          .record(DateTime.now());
+      // A window's duas (from Home, an alert, or its Library shelf) are
+      // recorded: its ✓ on Home, the day in the week, the count in
+      // Settings. Other shelves count for none of them.
+      final window = switch (selection) {
+        WindowDuas(:final window) => window,
+        CategoryDuas(:final category) => category.window,
+        OneDua() => null,
+      };
+      final nth = window == null
+          ? null
+          : await ref
+                .read(duaRecordsProvider.notifier)
+                .finish(window, now: DateTime.now(), today: today);
       if (!context.mounted) return;
       await context.push(
         AppRoutes.completion,
@@ -126,6 +127,36 @@ class _DuaSequence extends HookConsumerWidget {
       );
       if (!context.mounted) return;
       context.canPop() ? context.pop() : context.go(AppRoutes.home);
+    }
+
+    final VoidCallback? next = !last
+        ? () => index.value++
+        : completion == null
+        ? null
+        : finish;
+
+    void countOne() {
+      // Counted already: another tap shows "اكتمل التسبيح" again and moves
+      // on, as "Next" would.
+      if (count >= dua.repeat) {
+        HapticFeedback.selectionClick();
+        toast.forward(from: 0);
+        next?.call();
+        return;
+      }
+      counts.value = {...counts.value, dua.id: count + 1};
+      if (count + 1 == dua.repeat) {
+        HapticFeedback.mediumImpact();
+        toast.forward(from: 0);
+      } else {
+        HapticFeedback.selectionClick();
+      }
+    }
+
+    void resetCount() {
+      HapticFeedback.selectionClick();
+      toast.reset();
+      counts.value = {...counts.value, dua.id: 0};
     }
 
     return Column(
@@ -214,26 +245,90 @@ class _DuaSequence extends HookConsumerWidget {
             ],
           ),
         ),
-        // Its own per dua, so stepping to another doesn't count as a tap.
-        TasbihCounter(
-          key: ValueKey(dua.id),
-          count: count,
-          target: dua.repeat,
-          onTap: countOne,
+        // The counter, and apart from it at the row's end, a way to count
+        // again from zero.
+        SizedBox(
+          width: double.infinity,
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              // Its own per dua, so stepping to another doesn't count as a
+              // tap.
+              TasbihCounter(
+                key: ValueKey(dua.id),
+                count: count,
+                target: dua.repeat,
+                onTap: countOne,
+              ),
+              PositionedDirectional(
+                end: 22.w,
+                top: (TasbihCounter.size - _ResetButton.size).r / 2,
+                child: _ResetButton(visible: count > 0, onPressed: resetCount),
+              ),
+            ],
+          ),
         ),
         SizedBox(height: 10.h),
         _PagerBar(
           onPrevious: index.value > 0 ? () => index.value-- : null,
-          onNext: !last
-              ? () => index.value++
-              : completion == null
-              ? null
-              : finish,
+          onNext: next,
           finishes: last && completion != null,
         ),
       ],
     );
   }
+}
+
+/// Starts the dua's count again; shown once there's a count. Its arrow
+/// turns back a full circle as the figure rolls down to zero.
+class _ResetButton extends StatefulWidget {
+  const _ResetButton({required this.visible, required this.onPressed});
+
+  final bool visible;
+  final VoidCallback onPressed;
+
+  static const size = 40.0;
+
+  @override
+  State<_ResetButton> createState() => _ResetButtonState();
+}
+
+class _ResetButtonState extends State<_ResetButton> {
+  double _turns = 0;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: !widget.visible,
+    child: IgnorePointer(
+      ignoring: !widget.visible,
+      child: AnimatedOpacity(
+        opacity: widget.visible ? 1 : 0,
+        duration: Motion.of(context, Motion.medium),
+        child: IconButton(
+          onPressed: () {
+            setState(() => _turns -= 1);
+            widget.onPressed();
+          },
+          tooltip: context.tr(LocaleKeys.dua_reset_count),
+          style: IconButton.styleFrom(
+            fixedSize: Size.square(_ResetButton.size.r),
+            minimumSize: Size.zero,
+            side: BorderSide(color: context.colors.line),
+          ),
+          icon: AnimatedRotation(
+            turns: _turns,
+            duration: Motion.of(context, Motion.long),
+            curve: Motion.curve,
+            child: Icon(
+              LucideIcons.rotateCcw300,
+              size: 18.r,
+              color: context.colors.muted,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Previous · Next, on a bar ruled off from the dua.

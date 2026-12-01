@@ -11,8 +11,9 @@ enum CacheKey {
   customDuas,
   reminderIndex,
   welcomePending,
-  // Dates per window, from the first version: folded into duaDays, then
-  // removed.
+  // Earlier versions kept only dates — per window (`completions`), then
+  // per day (`duaDays`): folded into duaRecords, then removed.
   completions,
   duaDays,
+  duaRecords,
 }

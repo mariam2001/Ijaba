@@ -70,6 +70,12 @@ final _sampleCustomDuas = jsonEncode([
   },
 ]);
 
+/// Scrolls the page to its foot.
+Future<void> _scrollToEnd(WidgetTester tester) async {
+  await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+  await tester.pumpAndSettle();
+}
+
 /// Steps [n] duas on with the Next button.
 Future<void> Function(WidgetTester) _nextTimes(int n) => (tester) async {
   for (var i = 0; i < n; i++) {
@@ -192,6 +198,11 @@ void main() {
     // No design: two windows open at once (the Friday hour and evening
     // adhkar, that Friday at 17:30), the hero card's dots.
     '25_home_two_open': (AppRoutes.home, 'ar', null),
+    // Frame ١٦ (updated): today's windows, three finished; and the foot of
+    // Settings with the ABSoluteDevs credit (frame ۰و).
+    '26_home_rows': (AppRoutes.home, 'ar', _scrollToEnd),
+    '27_home_rows_en': (AppRoutes.home, 'en', _scrollToEnd),
+    '28_settings_foot': (AppRoutes.settings, 'ar', _scrollToEnd),
   };
 
   // The night palette, for every screen but the splash (fixed colours):
@@ -220,6 +231,11 @@ void main() {
             CacheKey.duaDays,
             '["2028-09-02","2028-09-03","2028-09-05","2028-09-06"]',
           );
+        }
+        // Frame ١٦: three of Thursday's windows finished — on Home's rows
+        // and the Library's shelves.
+        if (path == AppRoutes.home || path == AppRoutes.duas) {
+          await cache.write(CacheKey.duaRecords, designDuaRecords());
         }
         if (path == AppRoutes.settings) {
           await cache.write(
@@ -355,5 +371,9 @@ TodayWindows _twoOpen() {
     start: at(15, 30),
     end: at(18, 6),
   );
-  return TodayWindows(windows: [evening, friday], hero: [friday, evening]);
+  return TodayWindows(
+    day: DateTime(2028, 9, 8),
+    windows: [evening, friday],
+    hero: [friday, evening],
+  );
 }

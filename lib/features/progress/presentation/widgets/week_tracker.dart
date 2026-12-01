@@ -167,11 +167,19 @@ class _Day extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedSwitcher(
-          duration: Motion.of(context, Motion.long),
+          // A pause first, so Home is back in view (PlayOnScreen) for it.
+          duration: Motion.of(
+            context,
+            Motion.long + const Duration(milliseconds: 220),
+          ),
           transitionBuilder: (child, animation) => ScaleTransition(
             scale: CurvedAnimation(
               parent: animation,
-              curve: lit ? Curves.easeOutBack : Curves.easeOut,
+              curve: Interval(
+                0.3,
+                1,
+                curve: lit ? Curves.easeOutBack : Curves.easeOut,
+              ),
             ),
             child: FadeTransition(opacity: animation, child: child),
           ),

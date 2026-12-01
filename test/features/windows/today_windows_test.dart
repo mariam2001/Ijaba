@@ -20,22 +20,21 @@ void main() {
 
     expect(today.featured?.type, DuaWindowType.lastThirdOfNight);
     expect(today.featured?.end, DateTime.utc(2026, 10, 23, 5));
-    expect(today.windows.first, today.featured);
+    // Until Fajr it is still the 22nd: the night ends its day.
+    expect(today.day, DateTime(2026, 10, 22));
+    expect(today.windows.last, today.featured);
   });
 
-  test('lists open and upcoming windows for 24 hours, by start time', () {
-    final now = DateTime.utc(2026, 10, 23, 2);
-    final today = at(now);
+  test("lists the day's windows, from its Fajr, by start time", () {
+    final today = at(DateTime.utc(2026, 10, 23, 7));
     final starts = today.windows.map((window) => window.start).toList();
 
+    expect(today.day, DateTime(2026, 10, 23));
     expect(starts, orderedEquals([...starts]..sort()));
-    expect(today.windows.every((window) => window.end.isAfter(now)), isTrue);
-    expect(
-      today.windows.every(
-        (window) => window.start.isBefore(now.add(const Duration(hours: 24))),
-      ),
-      isTrue,
-    );
+    // From Fajr's adhan to the last third, which ends at the next Fajr.
+    expect(starts.first, DateTime.utc(2026, 10, 23, 5));
+    expect(today.windows.last.type, DuaWindowType.lastThirdOfNight);
+    expect(today.windows.last.end, DateTime.utc(2026, 10, 24, 5));
   });
 
   test('overlapping windows: the Friday hour outranks evening adhkar', () {

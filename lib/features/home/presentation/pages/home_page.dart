@@ -8,6 +8,7 @@ import 'package:ijaba/config/themes/app_theme_context.dart';
 import 'package:ijaba/core/components/error_view.dart';
 import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/controllers/clock_controller.dart';
+import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/alerts/data/datasource/alert_planner.dart';
 import 'package:ijaba/features/home/presentation/controller/home_greeting_controller.dart';
 import 'package:ijaba/features/home/presentation/controller/home_moments_controller.dart';
@@ -16,9 +17,11 @@ import 'package:ijaba/features/home/presentation/widgets/reminder_card.dart';
 import 'package:ijaba/features/home/presentation/widgets/warm_cards.dart';
 import 'package:ijaba/features/home/presentation/widgets/window_hero_card.dart';
 import 'package:ijaba/features/home/presentation/widgets/window_row.dart';
+import 'package:ijaba/features/progress/data/model/dua_record.dart';
 import 'package:ijaba/features/progress/data/model/dua_week.dart';
-import 'package:ijaba/features/progress/presentation/controller/dua_days_controller.dart';
+import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
 import 'package:ijaba/features/progress/presentation/widgets/week_tracker.dart';
+import 'package:ijaba/features/windows/data/model/dua_window.dart';
 import 'package:ijaba/features/windows/presentation/controller/enabled_windows_controller.dart';
 import 'package:ijaba/features/windows/presentation/controller/today_windows_controller.dart';
 import 'package:ijaba/generated/locale_keys.g.dart';
@@ -34,6 +37,8 @@ class HomePage extends ConsumerWidget {
     const planner = AlertPlanner();
     final greeting = ref.watch(homeGreetingProvider);
     final welcome = ref.watch(welcomeCardProvider);
+    final records = ref.watch(duaRecordsProvider);
+    final language = context.locale.languageCode;
 
     return Scaffold(
       body: SafeArea(
@@ -64,8 +69,11 @@ class HomePage extends ConsumerWidget {
             // Figma ١٨: the week, lit by the days duas were finished.
             Reveal(
               delay: const Duration(milliseconds: 85),
-              child: WeekTracker(
-                week: DuaWeek(now, ref.watch(duaDaysProvider)),
+              // A day lit on the Dua screen pops in when Home shows again.
+              child: PlayOnScreen(
+                child: WeekTracker(
+                  week: DuaWeek(now, ref.watch(duaDaysProvider)),
+                ),
               ),
             ),
             SizedBox(height: 16.h),
@@ -77,76 +85,135 @@ class HomePage extends ConsumerWidget {
                 const Center(child: CircularProgressIndicator()),
               ],
               error: (error, _) => [ErrorView(error: error)],
-              data: (today) => [
-                if (today.hero.isNotEmpty)
+              data: (today) {
+                // The day's windows still to end, and those finished (✓)
+                // even once they have.
+                final rows = <(DuaWindow, DuaRecord?)>[];
+                for (final window in today.windows) {
+                  final done = records
+                      .where((record) => record.isFor(window, today.day))
+                      .firstOrNull;
+                  if (done != null || window.end.isAfter(now)) {
+                    rows.add((window, done));
+                  }
+                }
+                final finished = rows.where((row) => row.$2 != null).length;
+                return [
+                  if (today.hero.isNotEmpty)
+                    Reveal(
+                      delay: const Duration(milliseconds: 70),
+                      child: WindowHeroCard(
+                        windows: today.hero,
+                        now: now,
+                        onMakeDua: (window) =>
+                            context.push(AppRoutes.duaFor(window.type.name)),
+                      ),
+                    ),
+                  SizedBox(height: 16.h),
                   Reveal(
-                    delay: const Duration(milliseconds: 70),
-                    child: WindowHeroCard(
-                      windows: today.hero,
-                      now: now,
-                      onMakeDua: (window) =>
-                          context.push(AppRoutes.duaFor(window.type.name)),
+                    delay: const Duration(milliseconds: 110),
+                    child: EtiquetteEntryCard(
+                      onTap: () => context.push(AppRoutes.etiquette),
                     ),
                   ),
-                SizedBox(height: 16.h),
-                Reveal(
-                  delay: const Duration(milliseconds: 110),
-                  child: EtiquetteEntryCard(
-                    onTap: () => context.push(AppRoutes.etiquette),
-                  ),
-                ),
-                SizedBox(height: 26.h),
-                // Then the list, row after row.
-                Reveal(
-                  delay: const Duration(milliseconds: 130),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.tr(LocaleKeys.home_today),
-                          style: context.textStyles.sectionTitle,
-                        ),
+                  SizedBox(height: 26.h),
+                  // Then the list, row after row.
+                  Reveal(
+                    delay: const Duration(milliseconds: 130),
+                    child: PlayOnScreen(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.tr(LocaleKeys.home_today),
+                              style: context.textStyles.sectionTitle,
+                            ),
+                          ),
+                          // "أتممت ٣ من ٤ اليوم" once one is done (Figma ١٦);
+                          // till then, the way to the alert switches.
+                          AnimatedSwitcher(
+                            duration: Motion.of(context, Motion.medium),
+                            child: finished > 0
+                                ? Text(
+                                    key: ValueKey(finished),
+                                    context.tr(
+                                      LocaleKeys.home_done_count,
+                                      namedArgs: {
+                                        'done': localizedDigits(
+                                          finished,
+                                          language,
+                                        ),
+                                        'total': localizedDigits(
+                                          rows.length,
+                                          language,
+                                        ),
+                                      },
+                                    ),
+                                    style: context.textStyles.caption.copyWith(
+                                      fontSize: 12.sp,
+                                      color: context.colors.honey,
+                                    ),
+                                  )
+                                // Its own node, so screen readers offer it as a
+                                // button.
+                                : Semantics(
+                                    key: const ValueKey('edit'),
+                                    container: true,
+                                    button: true,
+                                    child: GestureDetector(
+                                      onTap: () =>
+                                          context.go(AppRoutes.windows),
+                                      child: Text(
+                                        context.tr(LocaleKeys.home_edit),
+                                        style: context.textStyles.caption
+                                            .copyWith(
+                                              fontSize: 12.sp,
+                                              color: context.colors.greenInk,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ],
                       ),
-                      // Its own node, so screen readers offer it as a button.
-                      Semantics(
-                        container: true,
-                        button: true,
-                        child: GestureDetector(
-                          onTap: () => context.go(AppRoutes.windows),
-                          child: Text(
-                            context.tr(LocaleKeys.home_edit),
-                            style: context.textStyles.caption.copyWith(
-                              fontSize: 12.sp,
-                              color: context.colors.greenInk,
+                    ),
+                  ),
+                  SizedBox(height: 10.h),
+                  if (rows.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24.h),
+                      child: Text(
+                        context.tr(LocaleKeys.home_nothing_left),
+                        textAlign: TextAlign.center,
+                        style: context.textStyles.cardSubtitle,
+                      ),
+                    ),
+                  ...Reveal.staggered(
+                    start: const Duration(milliseconds: 170),
+                    [
+                      for (final (window, done) in rows)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 10.h),
+                          // Finished on the Dua screen: the ✓ pops in once
+                          // Home shows again.
+                          child: PlayOnScreen(
+                            child: WindowRow(
+                              window: window,
+                              now: now,
+                              done: done,
+                              alertOn: enabled.contains(window.type),
+                              leadTime: planner.leadTimeOf(window.type),
+                              // Finished or not, it opens again.
+                              onTap: () => context.push(
+                                AppRoutes.duaFor(window.type.name),
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
-                ),
-                SizedBox(height: 4.h),
-                if (today.windows.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24.h),
-                    child: Text(
-                      context.tr(LocaleKeys.home_nothing_left),
-                      textAlign: TextAlign.center,
-                      style: context.textStyles.cardSubtitle,
-                    ),
-                  ),
-                ...Reveal.staggered(start: const Duration(milliseconds: 170), [
-                  for (final window in today.windows)
-                    WindowRow(
-                      window: window,
-                      now: now,
-                      alertOn: enabled.contains(window.type),
-                      leadTime: planner.leadTimeOf(window.type),
-                      onTap: () =>
-                          context.push(AppRoutes.duaFor(window.type.name)),
-                    ),
-                ]),
-              ],
+                ];
+              },
             ),
           ],
         ),

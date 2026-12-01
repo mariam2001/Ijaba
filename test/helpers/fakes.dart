@@ -152,38 +152,69 @@ DuaCatalog designDuaCatalog() {
 }
 
 /// Home as the Figma frames show it: Friday 03:12 (18 Rabi al-Akhir), the
-/// last third open. Local wall-clock times, like the design.
+/// last third open. Local wall-clock times, like the design. Until Fajr it
+/// is still Thursday's night, so the rows are Thursday's (Figma ١٦): the
+/// day's windows, with [designDuaRecords] finishing three of them.
 final designNow = DateTime(2028, 9, 8, 3, 12);
 
 TodayWindows designTodayWindows() {
-  DateTime at(int hour, int minute) =>
-      DateTime(2028, 9, 8, hour, minute).toUtc();
+  DateTime at(int day, int hour, int minute) =>
+      DateTime(2028, 9, day, hour, minute).toUtc();
   final lastThird = DuaWindow(
     type: DuaWindowType.lastThirdOfNight,
-    start: at(2, 4),
-    end: at(4, 30),
+    start: at(8, 2, 4),
+    end: at(8, 4, 30),
   );
   return TodayWindows(
+    day: DateTime(2028, 9, 7),
     hero: [lastThird],
     windows: [
-      lastThird,
+      DuaWindow(
+        type: DuaWindowType.morningAdhkar,
+        start: at(7, 6, 10),
+        end: at(7, 7, 30),
+      ),
       DuaWindow(
         type: DuaWindowType.adhanToIqama,
-        start: at(4, 30),
-        end: at(4, 50),
-        prayer: Prayer.fajr,
+        start: at(7, 11, 30),
+        end: at(7, 11, 40),
+        prayer: Prayer.dhuhr,
       ),
       DuaWindow(
         type: DuaWindowType.afterPrayer,
-        start: at(4, 50),
-        end: at(5, 10),
-        prayer: Prayer.fajr,
+        start: at(7, 11, 50),
+        end: at(7, 12, 10),
+        prayer: Prayer.dhuhr,
       ),
       DuaWindow(
-        type: DuaWindowType.fridayHour,
-        start: at(17, 6),
-        end: at(18, 6),
+        type: DuaWindowType.eveningAdhkar,
+        start: at(7, 14, 45),
+        end: at(7, 18, 6),
       ),
+      DuaWindow(
+        type: DuaWindowType.adhanToIqama,
+        start: at(7, 18, 6),
+        end: at(7, 18, 16),
+        prayer: Prayer.maghrib,
+      ),
+      lastThird,
     ],
   );
+}
+
+/// Frame ١٦'s three finished windows that Thursday: morning adhkar at
+/// 6:25, after Dhuhr at 12:05, evening adhkar at 3:10 — as saved.
+String designDuaRecords() {
+  String at(int hour, int minute) =>
+      DateTime(2028, 9, 7, hour, minute).toUtc().toIso8601String();
+  return jsonEncode([
+    {'day': '2028-09-07', 'window': 'morningAdhkar', 'at': at(6, 25)},
+    {
+      'day': '2028-09-07',
+      'window': 'afterPrayer',
+      'prayer': 'dhuhr',
+      'at': at(12, 5),
+    },
+    {'day': '2028-09-07', 'window': 'eveningAdhkar', 'at': at(15, 10)},
+  ]);
 }

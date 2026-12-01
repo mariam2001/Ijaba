@@ -14,6 +14,8 @@ import 'package:ijaba/features/duas/presentation/controller/dua_catalog_controll
 import 'package:ijaba/features/duas/presentation/controller/saved_duas_controller.dart';
 import 'package:ijaba/features/duas/presentation/widgets/dua_search_result.dart';
 import 'package:ijaba/features/duas/presentation/widgets/library_category_card.dart';
+import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
+import 'package:ijaba/features/windows/presentation/controller/today_windows_controller.dart';
 import 'package:ijaba/generated/locale_keys.g.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,6 +39,20 @@ class LibraryPage extends HookConsumerWidget {
     final query = useValueListenable(search).text.trim();
     final catalog = ref.watch(duaCatalogProvider);
     final saved = ref.watch(savedDuasProvider);
+    // A window's shelf shows ✓ once its duas are finished today — the day
+    // as on Home (the night belongs to the day before).
+    final records = ref.watch(duaRecordsProvider);
+    final now = DateTime.now();
+    final day =
+        ref.watch(todayWindowsProvider).value?.day ??
+        DateTime(now.year, now.month, now.day);
+    bool doneToday(LibraryCategory category) => records.any(
+      (record) =>
+          record.window != null &&
+          record.window == category.window &&
+          record.prayer == null &&
+          record.day == day,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -58,18 +74,23 @@ class LibraryPage extends HookConsumerWidget {
                   ? Reveal.staggered([
                       for (final category in LibraryCategory.values)
                         _Spaced(
-                          LibraryCategoryCard(
-                            category: category,
-                            count: category.of(catalog, saved).length,
-                            // "My duas" opens its list (add, edit, read),
-                            // even empty; the others their Dua screen.
-                            onTap: category == LibraryCategory.mine
-                                ? () => context.push(AppRoutes.myDuas)
-                                : category.of(catalog, saved).isEmpty
-                                ? null
-                                : () => context.push(
-                                    AppRoutes.libraryCategory(category.name),
-                                  ),
+                          // A shelf finished on the Dua screen gets its ✓
+                          // once the Library shows again.
+                          PlayOnScreen(
+                            child: LibraryCategoryCard(
+                              category: category,
+                              count: category.of(catalog, saved).length,
+                              doneToday: doneToday(category),
+                              // "My duas" opens its list (add, edit, read),
+                              // even empty; the others their Dua screen.
+                              onTap: category == LibraryCategory.mine
+                                  ? () => context.push(AppRoutes.myDuas)
+                                  : category.of(catalog, saved).isEmpty
+                                  ? null
+                                  : () => context.push(
+                                      AppRoutes.libraryCategory(category.name),
+                                    ),
+                            ),
                           ),
                         ),
                     ])

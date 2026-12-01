@@ -16,10 +16,12 @@ import 'package:ijaba/features/duas/presentation/dua_selection.dart';
 import 'package:ijaba/features/duas/presentation/pages/completion_page.dart';
 import 'package:ijaba/features/etiquette/presentation/pages/etiquette_page.dart';
 import 'package:ijaba/features/home/presentation/controller/home_greeting_controller.dart';
+import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
 import 'package:ijaba/features/progress/data/model/dua_week.dart';
-import 'package:ijaba/features/progress/presentation/controller/dua_days_controller.dart';
+import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
 import 'package:ijaba/features/progress/presentation/widgets/days_card.dart';
 import 'package:ijaba/features/windows/data/model/dua_window_type.dart';
+import 'package:ijaba/features/windows/data/model/today_windows.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -77,40 +79,133 @@ void main() {
     expect(ordinal(23, 'en'), '23rd');
   });
 
-  test('days are kept once each, and the week counts from Saturday', () async {
-    final cache = MemoryCache();
-    final container = ProviderContainer(
-      overrides: [SimpleCache.provider.overrideWithValue(cache)],
+  group('finished windows', () {
+    late MemoryCache cache;
+    late ProviderContainer container;
+    setUp(() {
+      cache = MemoryCache();
+      container = ProviderContainer(
+        overrides: [SimpleCache.provider.overrideWithValue(cache)],
+      );
+      addTearDown(container.dispose);
+    });
+
+    test('one record per window and day; the week counts the days', () async {
+      final records = container.read(duaRecordsProvider.notifier);
+
+      // The week of Saturday 14 Nov 2026 (no location: calendar days).
+      expect(
+        await records.finish(
+          DuaWindowType.eveningAdhkar,
+          now: DateTime(2026, 11, 14, 16),
+        ),
+        1,
+      );
+      expect(
+        await records.finish(
+          DuaWindowType.morningAdhkar,
+          now: DateTime(2026, 11, 16, 7),
+        ),
+        2,
+      );
+      // The same window again that day: once.
+      await records.finish(
+        DuaWindowType.morningAdhkar,
+        now: DateTime(2026, 11, 16, 8),
+      );
+      expect(container.read(duaRecordsProvider), hasLength(2));
+      // Another window that day: its own record, the same day.
+      expect(
+        await records.finish(
+          DuaWindowType.eveningAdhkar,
+          now: DateTime(2026, 11, 16, 16),
+        ),
+        2,
+      );
+      expect(container.read(duaRecordsProvider), hasLength(3));
+      // Saturday the 21st starts a new week; the total keeps every day.
+      expect(
+        await records.finish(
+          DuaWindowType.morningAdhkar,
+          now: DateTime(2026, 11, 21, 7),
+        ),
+        1,
+      );
+      expect(container.read(duaDaysProvider), hasLength(3));
+      expect(cache.read(CacheKey.duaRecords), contains('"day":"2026-11-21"'));
+    });
+
+    test(
+      'the last third finished at night counts for the day before',
+      () async {
+        // Synthetic days: Fajr 05:00 UTC; 02:00 UTC on Friday the 23rd is
+        // Thursday's night.
+        final today = TodayWindows.at(
+          DateTime.utc(2026, 10, 23, 2),
+          days: [
+            syntheticDay(2026, 10, 22),
+            syntheticDay(2026, 10, 23),
+            syntheticDay(2026, 10, 24),
+          ],
+        );
+        expect(today.day, DateTime(2026, 10, 22));
+
+        await container
+            .read(duaRecordsProvider.notifier)
+            .finish(
+              DuaWindowType.lastThirdOfNight,
+              now: DateTime.utc(2026, 10, 23, 2),
+              today: today,
+            );
+        final record = container.read(duaRecordsProvider).single;
+        expect(record.day, DateTime(2026, 10, 22));
+        expect(record.isFor(today.windows.last, today.day), isTrue);
+      },
     );
-    addTearDown(container.dispose);
-    final days = container.read(duaDaysProvider.notifier);
 
-    // Thursday 19 Nov 2026: the week began on Saturday the 14th.
-    expect(await days.record(DateTime(2026, 11, 14, 22)), 1);
-    expect(await days.record(DateTime(2026, 11, 16, 3)), 2);
-    expect(await days.record(DateTime(2026, 11, 16, 4)), 2); // Same day.
-    expect(await days.record(DateTime(2026, 11, 19, 3)), 3);
-    // Saturday the 21st starts a new week; the total keeps every day.
-    expect(await days.record(DateTime(2026, 11, 21)), 1);
-    expect(container.read(duaDaysProvider), hasLength(4));
-    expect(cache.read(CacheKey.duaDays), contains('2026-11-21'));
-  });
+    test("after a prayer: that prayer's window, not the others", () async {
+      // 12:30 UTC: after Dhuhr (12:25 on the synthetic day).
+      final now = DateTime.utc(2026, 10, 23, 12, 30);
+      final today = TodayWindows.at(
+        now,
+        days: [
+          syntheticDay(2026, 10, 22),
+          syntheticDay(2026, 10, 23),
+          syntheticDay(2026, 10, 24),
+        ],
+      );
+      await container
+          .read(duaRecordsProvider.notifier)
+          .finish(DuaWindowType.afterPrayer, now: now, today: today);
 
-  test("the first version's per-window dates are folded in", () {
-    final cache = MemoryCache()
-      ..write(
+      final record = container.read(duaRecordsProvider).single;
+      expect(record.prayer, Prayer.dhuhr);
+      final afterPrayers = today.windows.where(
+        (window) => window.type == DuaWindowType.afterPrayer,
+      );
+      expect(
+        afterPrayers.where((window) => record.isFor(window, today.day)),
+        hasLength(1),
+      );
+    });
+
+    test("earlier versions' dates are folded in, never lost", () async {
+      await cache.write(CacheKey.duaDays, '["2026-11-17","2026-11-19"]');
+      await cache.write(
         CacheKey.completions,
         '{"window.lastThirdOfNight":["2026-11-18","2026-11-19"],'
         '"shelf.morning":["2026-11-19"]}',
       );
-    final container = ProviderContainer(
-      overrides: [SimpleCache.provider.overrideWithValue(cache)],
-    );
-    addTearDown(container.dispose);
 
-    expect(container.read(duaDaysProvider), {
-      DateTime(2026, 11, 18),
-      DateTime(2026, 11, 19),
+      expect(container.read(duaDaysProvider), {
+        DateTime(2026, 11, 17),
+        DateTime(2026, 11, 18),
+        DateTime(2026, 11, 19),
+      });
+      await pumpEventQueue();
+      expect(cache.read(CacheKey.duaDays), isNull);
+      expect(cache.read(CacheKey.completions), isNull);
+      expect(cache.read(CacheKey.duaRecords), contains('2026-11-18'));
     });
   });
 

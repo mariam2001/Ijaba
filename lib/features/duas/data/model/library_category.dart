@@ -19,6 +19,15 @@ enum LibraryCategory {
   saved
   ;
 
+  /// The window whose duas the shelf holds: finishing them from here
+  /// counts as finishing the window (its ✓, the day). Null for the rest.
+  DuaWindowType? get window => switch (this) {
+    morning => DuaWindowType.morningAdhkar,
+    evening => DuaWindowType.eveningAdhkar,
+    lastThird => DuaWindowType.lastThirdOfNight,
+    sleep || waking || mathur || mine || LibraryCategory.saved => null,
+  };
+
   /// Its duas, in catalog order. [saved] is the bookmarked ids.
   List<Dua> of(DuaCatalog catalog, Set<String> saved) => [
     for (final dua in catalog.duas)

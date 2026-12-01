@@ -7,14 +7,17 @@ import 'package:ijaba/app.dart';
 import 'package:ijaba/config/routes/app_routes.dart';
 import 'package:ijaba/config/routes/routes.dart';
 import 'package:ijaba/core/components/card_dots.dart';
+import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/controllers/clock_controller.dart';
 import 'package:ijaba/core/service/local/cache/simple_cache.dart';
+import 'package:ijaba/core/utils/enums.dart';
 import 'package:ijaba/features/alerts/data/datasource/notification_service.dart';
 import 'package:ijaba/features/duas/presentation/controller/dua_catalog_controller.dart';
 import 'package:ijaba/features/duas/presentation/pages/dua_page.dart';
 import 'package:ijaba/features/home/presentation/pages/home_page.dart';
 import 'package:ijaba/features/home/presentation/widgets/window_hero_card.dart';
 import 'package:ijaba/features/home/presentation/widgets/window_row.dart';
+import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
 import 'package:ijaba/features/windows/data/model/dua_window_type.dart';
 import 'package:ijaba/features/windows/data/model/today_windows.dart';
@@ -40,6 +43,7 @@ void main() {
     String language = 'ar',
     TodayWindows? today,
     DateTime? now,
+    MemoryCache? cache,
   }) async {
     tester.view
       ..physicalSize = size
@@ -49,7 +53,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          SimpleCache.provider.overrideWithValue(MemoryCache()),
+          SimpleCache.provider.overrideWithValue(cache ?? MemoryCache()),
           NotificationService.provider.overrideWithValue(FakeNotifications()),
           clockProvider.overrideWith((ref) => Stream.value(now ?? designNow)),
           duaCatalogProvider.overrideWith((ref) async => designDuaCatalog()),
@@ -104,13 +108,47 @@ void main() {
     expect(find.text('١:١٨'), findsOneWidget);
 
     // Below the reminder, the hero and the etiquette card: the day's rows.
+    // Nothing finished yet: the day's windows gone by are left out, so
+    // only the last third, open (and in the hero card).
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    // In the hero card and as the first row.
     expect(find.text('الثلث الأخير من الليل'), findsWidgets);
-    expect(find.text('الفجر · تنبيه قبل ٥ دقائق'), findsOneWidget);
-    expect(find.text('الفجر · صامت'), findsOneWidget);
-    expect(find.byType(WindowRow), findsWidgets);
+    expect(find.text('مفتوحة الآن · حتى ٤:٣٠'), findsOneWidget);
+    expect(find.byType(WindowRow), findsOneWidget);
+    expect(find.text('تعديل'), findsOneWidget);
+  });
+
+  testWidgets('finished windows keep their row, with ✓ and the time', (
+    tester,
+  ) async {
+    final cache = MemoryCache();
+    await cache.write(CacheKey.duaRecords, designDuaRecords());
+    await pumpHome(tester, cache: cache);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    // Frame ١٦: three done of the four listed; the adhans gone by are not.
+    expect(find.text('أتممت ٣ من ٤ اليوم'), findsOneWidget);
+    expect(find.byType(WindowRow), findsNWidgets(4));
+    // Every tile has its badge, popped in only where finished.
+    expect(
+      find.byWidgetPredicate((widget) => widget is PopIn && widget.shown),
+      findsNWidgets(3),
+    );
+    expect(
+      find.textContaining('أتممتها اليوم', findRichText: true),
+      findsNWidgets(3),
+    );
+    expect(
+      find.textContaining('الساعة ٦:٢٥ ص', findRichText: true),
+      findsOneWidget,
+    );
+
+    // Finished, it still opens.
+    await tester.tap(find.text('دبر الصلاة المكتوبة'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DuaPage), findsOneWidget);
   });
 
   testWidgets('in English', (tester) async {
@@ -124,15 +162,24 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    expect(find.text('Fajr · 5 min before'), findsOneWidget);
+    expect(find.text('Open now · until 4:30'), findsOneWidget);
   });
 
   testWidgets('before a window opens, counts down to it', (tester) async {
-    final next = designTodayWindows().windows[1]; // Fajr adhan at 04:30
+    final next = DuaWindow(
+      type: DuaWindowType.adhanToIqama,
+      start: DateTime(2028, 9, 8, 4, 30).toUtc(),
+      end: DateTime(2028, 9, 8, 4, 50).toUtc(),
+      prayer: Prayer.fajr,
+    );
     await pumpHome(
       tester,
       language: 'en',
-      today: TodayWindows(windows: [next], hero: [next]),
+      today: TodayWindows(
+        day: DateTime(2028, 9, 7),
+        windows: [next],
+        hero: [next],
+      ),
     );
 
     expect(find.text('UP NEXT'), findsOneWidget);
@@ -173,7 +220,11 @@ void main() {
     await pumpHome(
       tester,
       now: DateTime(2028, 9, 8, 17, 30),
-      today: TodayWindows(windows: [evening, friday], hero: [friday, evening]),
+      today: TodayWindows(
+        day: DateTime(2028, 9, 8),
+        windows: [evening, friday],
+        hero: [friday, evening],
+      ),
     );
     await tester.pumpAndSettle();
     final hero = find.byType(WindowHeroCard);
@@ -212,18 +263,50 @@ void main() {
     await pumpHome(tester);
     await tester.pumpAndSettle();
 
-    // Fajr's adhan to iqama, below the cards.
+    // The last third's row, below the cards.
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('الفجر · تنبيه قبل ٥ دقائق'));
+    await tester.tap(find.text('مفتوحة الآن · حتى ٤:٣٠'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DuaPage), findsOneWidget);
-    expect(find.text('بين الأذان والإقامة'), findsOneWidget);
+    expect(find.text('الثلث الأخير من الليل'), findsOneWidget);
+  });
+
+  testWidgets("finishing a window's duas marks its row on the way back", (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('تعديل'), findsOneWidget);
+
+    // The last third's seven duas, then "تقبّل الله منك", then back.
+    await tester.tap(find.text('مفتوحة الآن · حتى ٤:٣٠'));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('تمّ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الحمد لله'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DuaPage), findsNothing);
+    expect(
+      find.byWidgetPredicate((widget) => widget is PopIn && widget.shown),
+      findsOneWidget,
+    );
+    expect(find.text('أتممت ١ من ١ اليوم'), findsOneWidget);
   });
 
   testWidgets('says so when no windows are left', (tester) async {
-    await pumpHome(tester, today: const TodayWindows(windows: []));
+    await pumpHome(
+      tester,
+      today: TodayWindows(day: DateTime(2028, 9, 7), windows: const []),
+    );
 
     expect(find.text('لا نوافذ أخرى اليوم'), findsOneWidget);
     expect(find.byType(WindowRow), findsNothing);

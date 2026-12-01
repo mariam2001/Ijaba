@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:ijaba/config/routes/app_routes.dart';
 import 'package:ijaba/config/themes/app_theme_context.dart';
+import 'package:ijaba/core/components/made_by_credit.dart';
 import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/components/option_sheet.dart';
 import 'package:ijaba/features/alerts/data/datasource/notification_service.dart';
@@ -15,7 +16,7 @@ import 'package:ijaba/features/location/data/repository/location_repository.dart
 import 'package:ijaba/features/location/presentation/controller/location_controller.dart';
 import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
 import 'package:ijaba/features/prayer_times/presentation/controller/prayer_times_controller.dart';
-import 'package:ijaba/features/progress/presentation/controller/dua_days_controller.dart';
+import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
 import 'package:ijaba/features/progress/presentation/widgets/days_card.dart';
 import 'package:ijaba/features/settings/presentation/controller/theme_controller.dart';
 import 'package:ijaba/features/settings/presentation/widgets/about_sheet.dart';
@@ -251,6 +252,9 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
+            SizedBox(height: 28.h),
+            // Figma ۰و: who makes Ijaba, at the foot.
+            const Center(child: MadeByCredit()),
           ]),
         ),
       ),

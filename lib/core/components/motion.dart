@@ -113,6 +113,92 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   }
 }
 
+/// Holds [child]'s last on-screen look while its page is covered by
+/// another — Flutter pauses a covered page's animations — so a change made
+/// meanwhile (a window finished on the Dua screen over Home) animates when
+/// the page shows again, rather than unseen.
+class PlayOnScreen extends StatefulWidget {
+  const PlayOnScreen({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<PlayOnScreen> createState() => _PlayOnScreenState();
+}
+
+class _PlayOnScreenState extends State<PlayOnScreen> {
+  Widget? _shown;
+
+  @override
+  Widget build(BuildContext context) {
+    // Rebuilt when the page is covered or shown again (TickerMode).
+    if (TickerMode.valuesOf(context).enabled || _shown == null) {
+      _shown = widget.child;
+    }
+    return _shown!;
+  }
+}
+
+/// Scales [child] in, with a small overshoot, when [shown] turns true —
+/// after [delay], built into the animation, so a page coming back into view
+/// is in place first — and out when it turns false. Shown or not, it keeps
+/// still at rest; with animations off it just appears.
+class PopIn extends StatefulWidget {
+  const PopIn({
+    required this.shown,
+    required this.child,
+    this.delay = const Duration(milliseconds: 220),
+    super.key,
+  });
+
+  final bool shown;
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.delay + Motion.long,
+    value: widget.shown ? 1 : 0,
+  );
+  late final Animation<double> _scale = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(
+      widget.delay.inMicroseconds / (widget.delay + Motion.long).inMicroseconds,
+      1,
+      curve: Curves.easeOutBack,
+    ),
+    reverseCurve: Curves.easeInCubic,
+  );
+
+  @override
+  void didUpdateWidget(PopIn old) {
+    super.didUpdateWidget(old);
+    if (widget.shown == old.shown) return;
+    if (Motion.reduced(context)) {
+      _controller.value = widget.shown ? 1 : 0;
+    } else if (widget.shown) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: _scale, child: widget.child);
+}
+
 /// Pages rise gently into place as they fade in — calmer than Material's
 /// default slide or zoom.
 class SoftRisePageTransitionsBuilder extends PageTransitionsBuilder {

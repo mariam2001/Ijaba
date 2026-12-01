@@ -12,8 +12,9 @@ import 'package:ijaba/generated/locale_keys.g.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// What the Dua screen hands the completion screen.
-/// [nth]: which day of this week (from Saturday) has duas finished.
-typedef CompletionArgs = ({Completion completion, int nth});
+/// [nth]: which day of this week (from Saturday) has duas finished; null
+/// when what was finished isn't a window's duas (it lights no day).
+typedef CompletionArgs = ({Completion completion, int? nth});
 
 /// "تقبّل الله منك" (Figma ١٤): shown on finishing a window's or shelf's
 /// duas. Closing it (✕ or "الحمد لله") closes the Dua screen too.
@@ -30,7 +31,8 @@ class CompletionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completion = args.completion;
-    final week = completion.weekText(context, args.nth);
+    final nth = args.nth;
+    final week = nth == null ? null : completion.weekText(context, nth);
     final english = context.locale.languageCode != 'ar';
 
     return Scaffold(
@@ -95,7 +97,7 @@ class CompletionPage extends StatelessWidget {
                             text: completion.countText(context),
                             honey: true,
                           ),
-                          _Chip(text: week, honey: false),
+                          if (week != null) _Chip(text: week, honey: false),
                         ],
                       ),
                     ),

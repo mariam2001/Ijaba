@@ -23,7 +23,7 @@
     "make_dua": "Make dua now",
     "today": "Today's windows",
     "edit": "Edit",
-    "open_ends": "Open · ends {time}",
+    "open_ends": "Open now · until {time}",
     "alert_before": "{minutes} before",
     "alert_at_start": "At the start",
     "silent": "silent",
@@ -34,7 +34,10 @@
     "minutes": {
       "one": "{} min",
       "other": "{} min"
-    }
+    },
+    "done_today": "Done today",
+    "done_at": "at {time}",
+    "done_count": "{done} of {total} done today"
   },
   "splash": {
     "verse": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ"
@@ -153,7 +156,8 @@
     "unsave": "Remove from saved",
     "yours": "Your own dua",
     "done": "Done",
-    "tasbih_complete": "Count complete — may Allah increase you from His bounty"
+    "tasbih_complete": "Count complete — may Allah increase you from His bounty",
+    "reset_count": "Reset count"
   },
   "library": {
     "title": "Duas & adhkar",
@@ -391,5 +395,8 @@
     },
     "since": "since {date}",
     "private": "Between you and Allah — no one else sees it 🤍"
+  },
+  "credit": {
+    "made_by": "Made with care by"
   }
 }

@@ -32,6 +32,9 @@ abstract class LocaleKeys {
   static const home_evening_adhkar_hint = 'home.evening_adhkar_hint';
   static const home_nothing_left = 'home.nothing_left';
   static const home_minutes = 'home.minutes';
+  static const home_done_today = 'home.done_today';
+  static const home_done_at = 'home.done_at';
+  static const home_done_count = 'home.done_count';
   static const home = 'home';
   static const splash_verse = 'splash.verse';
   static const splash = 'splash';
@@ -148,6 +151,7 @@ abstract class LocaleKeys {
   static const dua_yours = 'dua.yours';
   static const dua_done = 'dua.done';
   static const dua_tasbih_complete = 'dua.tasbih_complete';
+  static const dua_reset_count = 'dua.reset_count';
   static const dua = 'dua';
   static const library_title = 'library.title';
   static const library_search_hint = 'library.search_hint';
@@ -353,4 +357,6 @@ abstract class LocaleKeys {
   static const days_since = 'days.since';
   static const days_private = 'days.private';
   static const days = 'days';
+  static const credit_made_by = 'credit.made_by';
+  static const credit = 'credit';
 }

@@ -9,13 +9,19 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'today_windows_controller.g.dart';
 
 /// The windows for Home, recomputed on every clock tick (cheap: three days
-/// of prayer times) and whenever the location or settings change. Fails with
-/// `CalculationFailure` where prayer times can't be computed.
+/// of prayer times) and whenever the location or settings change; also the
+/// day finished windows are recorded for. Fails with `CalculationFailure`
+/// where prayer times can't be computed.
 @riverpod
 Future<TodayWindows> todayWindows(Ref ref) async {
   final now = ref.watch(clockProvider).value ?? DateTime.now();
   final location = ref.watch(prayerLocationProvider);
-  if (location == null) return const TodayWindows(windows: []);
+  if (location == null) {
+    return TodayWindows(
+      day: DateTime(now.year, now.month, now.day),
+      windows: const [],
+    );
+  }
   final settings = ref.watch(prayerSettingsProvider);
 
   const calculator = PrayerTimesCalculator();

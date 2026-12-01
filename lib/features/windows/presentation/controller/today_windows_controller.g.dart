@@ -9,15 +9,17 @@ part of 'today_windows_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The windows for Home, recomputed on every clock tick (cheap: three days
-/// of prayer times) and whenever the location or settings change. Fails with
-/// `CalculationFailure` where prayer times can't be computed.
+/// of prayer times) and whenever the location or settings change; also the
+/// day finished windows are recorded for. Fails with `CalculationFailure`
+/// where prayer times can't be computed.
 
 @ProviderFor(todayWindows)
 const todayWindowsProvider = TodayWindowsProvider._();
 
 /// The windows for Home, recomputed on every clock tick (cheap: three days
-/// of prayer times) and whenever the location or settings change. Fails with
-/// `CalculationFailure` where prayer times can't be computed.
+/// of prayer times) and whenever the location or settings change; also the
+/// day finished windows are recorded for. Fails with `CalculationFailure`
+/// where prayer times can't be computed.
 
 final class TodayWindowsProvider
     extends
@@ -28,8 +30,9 @@ final class TodayWindowsProvider
         >
     with $FutureModifier<TodayWindows>, $FutureProvider<TodayWindows> {
   /// The windows for Home, recomputed on every clock tick (cheap: three days
-  /// of prayer times) and whenever the location or settings change. Fails with
-  /// `CalculationFailure` where prayer times can't be computed.
+  /// of prayer times) and whenever the location or settings change; also the
+  /// day finished windows are recorded for. Fails with `CalculationFailure`
+  /// where prayer times can't be computed.
   const TodayWindowsProvider._()
     : super(
         from: null,
@@ -56,4 +59,4 @@ final class TodayWindowsProvider
   }
 }
 
-String _$todayWindowsHash() => r'5750bab883746fcadf829efef16a8ee301717f23';
+String _$todayWindowsHash() => r'dff9427530049122bf896b7d52c51971efe29843';

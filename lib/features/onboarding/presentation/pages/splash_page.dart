@@ -12,6 +12,7 @@ import 'package:ijaba/config/themes/app_colors.dart';
 import 'package:ijaba/config/themes/app_theme_context.dart';
 import 'package:ijaba/core/components/branch_ornament.dart';
 import 'package:ijaba/core/components/ijaba_mark.dart';
+import 'package:ijaba/core/components/made_by_credit.dart';
 import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/features/alerts/presentation/controller/launch_link_controller.dart';
 import 'package:ijaba/features/onboarding/presentation/controller/onboarding_controller.dart';
@@ -113,7 +114,14 @@ class SplashPage extends HookConsumerWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 51.h),
+                SizedBox(height: 16.h),
+                // Figma ۰و: who makes Ijaba, last to arrive.
+                const Reveal(
+                  delay: Duration(milliseconds: 520),
+                  offset: Offset.zero,
+                  child: MadeByCredit(onGreen: true),
+                ),
+                SizedBox(height: 8.h),
               ],
             ),
           ),

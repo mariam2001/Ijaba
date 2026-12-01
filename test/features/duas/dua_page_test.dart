@@ -146,7 +146,7 @@ void main() {
     expect(find.text('أتممت أدعية الثلث الأخير من الليل'), findsOneWidget);
     expect(find.text('يومك الأول هذا الأسبوع'), findsOneWidget);
     expect(find.text('٧ أدعية'), findsOneWidget);
-    expect(cache.read(CacheKey.duaDays), isNotNull);
+    expect(cache.read(CacheKey.duaRecords), contains('lastThirdOfNight'));
 
     await tapText(tester, 'الحمد لله');
     expect(find.byType(CompletionPage), findsNothing);
@@ -191,14 +191,59 @@ void main() {
     await tapText(tester, 'Next');
 
     expect(find.text('of 3'), findsOneWidget);
-    await count(tester, 4);
-    // Stops at 3.
+    await count(tester, 3);
     expect(find.text('3'), findsOneWidget);
 
     await tapText(tester, 'Next');
     expect(find.text('0'), findsOneWidget);
     await tapText(tester, 'Previous');
     expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('a tap past the count says so again and moves on', (
+    tester,
+  ) async {
+    await pumpDua(tester, language: 'en');
+    await tapText(tester, 'Next');
+    await count(tester, 3);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 of 7'), findsOneWidget);
+
+    await tester.tap(find.byType(TasbihCounter));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Count complete'), findsOneWidget);
+    expect(find.textContaining('3 of 7'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a single count says so too', (tester) async {
+    await pumpDua(tester, language: 'en');
+    // The first dua is said once.
+    expect(find.text('of 1'), findsOneWidget);
+    await tester.tap(find.byType(TasbihCounter));
+    // The banner's clock starts on the next frame.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Count complete'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the count starts again from the button beside it', (
+    tester,
+  ) async {
+    await pumpDua(tester, language: 'en');
+    await tapText(tester, 'Next');
+    // Nothing to reset yet: hidden.
+    expect(find.byTooltip('Reset count').hitTestable(), findsNothing);
+
+    await count(tester, 2);
+    await tester.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Reset count'));
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsOneWidget);
+    expect(find.textContaining('2 of 7'), findsOneWidget);
   });
 
   testWidgets('the bookmark saves the dua', (tester) async {

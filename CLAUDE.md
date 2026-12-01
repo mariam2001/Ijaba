@@ -77,8 +77,8 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   `AppIcon`, for About and empty states.) Still without a design: the city
   picker, the "pending" permission-step style, the Settings sheets.
 - Figma file `M4dkx6D7umzVYdTWbP9GDt` (page "Ijaba — v2"); the Starter plan
-  allows few MCP reads a month, so prefer the PNG exports and pull vectors
-  only when needed.
+  allows few MCP reads a month (December 2026 ran out after 6), so prefer
+  the PNG exports and pull vectors only when needed.
 - Prayer times: `features/prayer_times` (`PrayerTimesCalculator`, wraps
   `adhan_dart`; all times are UTC instants). Windows: `features/windows`
   (`WindowCalculator`). Timings with no fixed Islamic value (iqama delay per
@@ -112,8 +112,13 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   slides in from the reading direction's end (the previous from its
   start), the tasbih counter presses in, rolls its figure and sends a halo
   out at the target (one per dua: `key: ValueKey(dua.id)`), and the
-  bookmark pops. At rest every screen was checked pixel-identical to
-  before. No stock animation assets: they'd clash with the designer's
+  bookmark pops. A finished window's ✓ (`PopIn`, a delay built in) pops
+  on its Home row and Library shelf as the tile turns honey, and its day in
+  the week: Flutter pauses a covered page's animations, so `PlayOnScreen`
+  holds those parts' last look while the Dua screen covers them and they
+  animate on the way back. Reset turns its arrow back a full circle as the
+  count rolls down. At rest every screen was checked pixel-identical to
+  before (again 2026-12-01). No stock animation assets: they'd clash with the designer's
   illustrations.
 - Windows tab (alert control): `WindowsPage` with one `AlertToggle` per
   switch — morning and evening adhkar share one; the design's "when it
@@ -150,15 +155,26 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   closing it closes the Dua screen too. `Completion.of(selection)` says what
   was finished; `ordinal()` (`core/utils/ordinal.dart`, Arabic words to 31,
   by gender) names the day;
-  the chip is "يومك الرابع هذا الأسبوع" (the week's days, as on Home). The share
+  the chip is "يومك الرابع هذا الأسبوع" (the week's days, as on Home), shown
+  only when a window's duas were finished (other shelves light no day). The share
   line opens Android's share sheet (`android_intent_plus`) with the Play
   link. A count reaching its target (repeat > 1) shows the
   "اكتمل التسبيح" toast over the dua (Figma ١٧).
-- The days with duas (Figma ١٨–١٩, `features/progress`): `DuaDays`
-  (`CacheKey.duaDays`) keeps only the dates a set of duas was finished —
-  any completion screen, a window's or a shelf's — on the phone, never
-  shared or notified, only ever added (it folded in the first version's
-  per-window `completions`). `DuaWeek` (pure) lays out Saturday→Friday:
+- Finished windows (Figma ١٦ updated, ١٨–١٩, `features/progress`):
+  `DuaRecords` (`CacheKey.duaRecords`) keeps one `DuaRecord` per window
+  and day — the window, which prayer's (adhan→iqama and after-prayer come
+  with each prayer: the one open, else the last begun, else the next —
+  `TodayWindows.instanceOf`), the day, the time — written when a window's
+  duas are finished (from Home, an alert, or the morning/evening/last-third
+  shelf; `LibraryCategory.window`). On the phone only, never shared or
+  notified, only ever added. The day is `TodayWindows.day`: from Fajr to the
+  next Fajr, so the night (and its last third, finished at 3 am) belongs to
+  the day before; the calendar day without a location. Home's ✓ rows, the
+  Library's ✓ shelves, the week (`duaDaysProvider`, the records' days) and
+  the count in Settings all read them. Earlier versions' dates (`duaDays`,
+  first-version `completions`) were folded in as window-less records (they
+  light their day, mark no row). `DuaWeek` (pure) lays out Saturday→Friday
+  (by the calendar day):
   done (honey with the logo's star, `LogoStar` — Friday's bigger), today
   (green ring), missed (quiet sand, no red), future (dashed); the line is
   the hadith mid-week, "أسبوع كامل…" at 7/7, "أسبوع جديد…" on Saturday.
@@ -185,9 +201,16 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   the card's end padding (`OverflowBox`) so the title keeps two lines, and
   fades out at its foot (`ShaderMask`). The progress bar and button run full
   width below.
-  The card colour and Amiri title stay as in the design. Rows show the window's
-  icon in place of the status dot, tinted by status; a tap opens that
-  window's Dua screen (ours — the design's rows aren't buttons). The Hijri date is Umm al-Qura by
+  The card colour and Amiri title stay as in the design. "نوافذ اليوم" lists
+  the day's windows (`TodayWindows.windows`) still to end, and those
+  finished even once they have (the ones gone by unfinished drop off — no
+  "missed" state); rows are cards (Figma ١٦ updated, `WindowRow`): icon on a
+  tile, finished → honey tile with `DoneBadge` and "أتممتها اليوم ✓ الساعة
+  ٦:٢٥ ص" (the ✓ is Lucide's: neither font has one), open → ruled in green
+  on the recessed paper, silent → faded. The header's end reads "أتممت ٣ من ٤
+  اليوم" (of the rows listed) once one is done, else the "تعديل" link to the
+  Windows tab. A tap opens the window's Dua screen, finished or not (ours —
+  the design's rows aren't buttons). The Hijri date is Umm al-Qura by
   civil date (package `hijri`; month names come from l10n). "Make dua now"
   opens the Dua screen for the featured window; search opens the Library
   (Duas tab) with its search field focused (`AppRoutes.librarySearch()`, a
@@ -198,7 +221,10 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   shelf (`/library/<LibraryCategory name>`) or one search hit
   (`/library/dua/<id>`); the list is fixed for the visit. One dua at a time with
   Previous/Next, a tasbih counter (per dua, kept when going back) and a
-  bookmark (`SavedDuas`, `CacheKey.savedDuas`). Follows the theme like
+  bookmark (`SavedDuas`, `CacheKey.savedDuas`). Reaching any count, 1
+  included, shows "اكتمل التسبيح"; a tap past it shows it again and moves on
+  as Next would (Mariam's). A reset button sits apart from the ring at the
+  row's end, shown once there's a count. Follows the theme like
   every screen (Mariam's call; the design is a night screen).
   Content is `assets/data/duas.json` (`DuaCatalog`): `arabic`,
   `transliteration`, `meaning`/`source` by language code, `url` (where to
@@ -217,6 +243,8 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   `general: true`; "my duas" (`mine`) the user's own; saved is the
   bookmarks (an empty shelf can't be opened — except my duas, which opens
   its list).
+  The morning, evening and last-third shelves show ✓ ("· أتممتها اليوم ✓"
+  and a `DoneBadge`) once their window is finished today (Figma ٩ updated).
   The tiles hold the shelf's icon (the export has plain tiles; the
   handover's icons came later; waking uses Lucide's sun, since the
   handover's sunrise is the morning's); search results have no design
@@ -287,6 +315,10 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   `android:allowBackup="false"`: the saved location must never leave the
   phone, not even in a Google backup. Privacy policy: `docs/PRIVACY_POLICY.md`
   (needs hosting and a contact email). The developer alert-test page is gone.
+- ABSoluteDevs credit (Figma ۰و): `MadeByCredit` — "صُنع بعناية بواسطة"
+  and the ABS lockup (black badge, from their mark; reads left to right in
+  both languages) — at the foot of the splash (reversed, fixed colours) and
+  of Settings (reversed by night).
 - The phone's navigation bar is hidden while the app is open; a swipe up
   shows it for a moment (`MainActivity`, re-applied after Flutter's
   `onPostResume` and on regaining focus). Done natively because
@@ -322,6 +354,9 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   second to finish (not on the splash, which moves on); and every
   screen but the splash again in the night palette, to
   `build/design_check/night/` (the night Dua frame is the one to compare).
+  Home's moment is Thursday's night, with `designDuaRecords()` finishing
+  three windows (frame ١٦ updated); 26–28 scroll to Home's rows (ar/en) and
+  Settings' foot.
 
 - Play Store assets: `flutter test tool/store_assets/store_assets_test.dart`
   renders the screenshots (Arabic and English, 1080 × 1920, real duas) and

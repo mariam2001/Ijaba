@@ -109,6 +109,7 @@ void main() {
           CacheKey.duaDays,
           '["2028-09-02","2028-09-03","2028-09-05","2028-09-06"]',
         );
+        await cache.write(CacheKey.duaRecords, designDuaRecords());
         if (night) await cache.write(CacheKey.themeMode, 'dark');
 
         tester.view
