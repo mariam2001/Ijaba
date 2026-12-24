@@ -18,8 +18,16 @@ AppIcon windowIcon(DuaWindowType type) => switch (type) {
 };
 
 /// Each window's illustration for the Home hero card: multicolour art drawn
-/// for the green card, never tinted.
+/// for the green card, never tinted — an SVG, or for the seasons' windows a
+/// Lottie animation (`WindowArtView` plays it once).
 String windowIllustration(DuaWindowType type) {
+  final animated = switch (type) {
+    DuaWindowType.iftar ||
+    DuaWindowType.suhoor ||
+    DuaWindowType.qadrNight ||
+    DuaWindowType.arafah => true,
+    _ => false,
+  };
   final name = switch (type) {
     DuaWindowType.lastThirdOfNight => 'last_third',
     DuaWindowType.adhanToIqama => 'adhan',
@@ -32,5 +40,5 @@ String windowIllustration(DuaWindowType type) {
     DuaWindowType.qadrNight => 'qadr',
     DuaWindowType.arafah => 'arafah',
   };
-  return 'assets/illustrations/hero_$name.svg';
+  return 'assets/illustrations/hero_$name.${animated ? 'json' : 'svg'}';
 }

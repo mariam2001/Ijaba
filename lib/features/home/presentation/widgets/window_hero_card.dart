@@ -2,13 +2,13 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ijaba/config/themes/app_colors.dart';
 import 'package:ijaba/config/themes/app_theme_context.dart';
 import 'package:ijaba/core/components/card_dots.dart';
 import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
+import 'package:ijaba/features/windows/presentation/widgets/window_art_view.dart';
 import 'package:ijaba/features/windows/presentation/window_art.dart';
 import 'package:ijaba/features/windows/presentation/window_names.dart';
 import 'package:ijaba/generated/locale_keys.g.dart';
@@ -220,8 +220,8 @@ class WindowHeroCard extends HookWidget {
                     colors: [Colors.white, Colors.white, Colors.transparent],
                     stops: [0, 0.72, 1],
                   ).createShader(bounds),
-                  child: SvgPicture.asset(
-                    windowIllustration(window.type),
+                  child: WindowArtView(
+                    asset: windowIllustration(window.type),
                     width: 160.w,
                     height: 120.w,
                   ),

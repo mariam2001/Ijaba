@@ -2,7 +2,7 @@ name: ijaba
 description: "Your duaa buddy that alerts you of the best duaa times."
 publish_to: 'none'
 
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.11.0
@@ -24,6 +24,7 @@ dependencies:
   geolocator: ^14.1.0
   go_router: ^17.0.0
   hijri: ^3.0.1
+  lottie: ^3.3.1
   lucide_icons_flutter: ^3.1.25
   flutter_svg: 2.3.0
   hooks_riverpod: ^3.0.3

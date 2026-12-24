@@ -288,10 +288,12 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   (the year's now include three hadith on dua's virtue). Etiquette gained
   "أكثِر من الدعاء في الرخاء" and "اغتنم دعوة الصائم" (12 items, plural
   forms in "١٢ أدبًا"). Icons: iftar the lantern, suhoor the tasbih,
-  qadrNight the mushaf (97:1), arafah the dua hands. Illustrations
-  `hero_iftar/suhoor/qadr/arafah.svg` are placeholders (copies of
-  evening/last third/last third/friday) until the designer's art replaces
-  them, same names. Debug builds only: Settings' "معاينة المواسم" moves the
+  qadrNight the mushaf (97:1), arafah the dua hands. Their hero art is
+  Mariam's Lottie animations (`hero_iftar/suhoor/qadr/arafah.json`, 160 ×
+  120, the illustrations' palette; package `lottie`): `WindowArtView` plays
+  one once when the card shows its window and rests on the still frame
+  (each is a seamless 5 s loop whose last frame is its first — "still"
+  marker at 0), still with "remove animations" on. Debug builds only: Settings' "معاينة المواسم" moves the
   calendar (`SeasonPreview`, not saved) to day 1, night 27, Eid or Arafah.
 - The dua list (71, researched with Mariam's go-ahead) and how it was
   made — sources, grading bar, exclusions, the source checks — is in
@@ -389,7 +391,8 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   Home's moment is Thursday's night, with `designDuaRecords()` finishing
   three windows (frame ١٦ updated); 26–28 scroll to Home's rows (ar/en) and
   Settings' foot; 29–31 are Home on the night of the 27th of Ramadan (the
-  calendar moved so that Thursday is the 26th).
+  calendar moved so that Thursday is the 26th); 32 is before iftar, with
+  the iftar animation on the hero card.
 
 - Play Store assets: `flutter test tool/store_assets/store_assets_test.dart`
   renders the screenshots (Arabic and English, 1080 × 1920, real duas) and

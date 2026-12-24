@@ -213,6 +213,8 @@ void main() {
     '29_home_ramadan': (AppRoutes.home, 'ar', null),
     '30_home_ramadan_rows': (AppRoutes.home, 'ar', _scrollToEnd),
     '31_home_ramadan_en': (AppRoutes.home, 'en', null),
+    // Before iftar on that day: the designer's Lottie art on the hero card.
+    '32_home_ramadan_iftar': (AppRoutes.home, 'ar', null),
   };
 
   // The night palette, for every screen but the splash (fixed colours):
@@ -294,6 +296,8 @@ void main() {
                 (ref) => Stream.value(
                   name.endsWith('25_home_two_open')
                       ? DateTime(2028, 9, 8, 17, 30)
+                      : name.endsWith('32_home_ramadan_iftar')
+                      ? DateTime(2028, 9, 7, 17, 50)
                       : designNow,
                 ),
               ),
@@ -310,6 +314,8 @@ void main() {
               todayWindowsProvider.overrideWith(
                 (ref) async => name.endsWith('25_home_two_open')
                     ? _twoOpen()
+                    : name.endsWith('32_home_ramadan_iftar')
+                    ? _ramadanIftar()
                     : name.contains('ramadan')
                     ? _ramadanNight()
                     : designTodayWindows(),
@@ -442,4 +448,13 @@ TodayWindows _ramadanNight() {
       ),
     ],
   );
+}
+
+/// That Thursday as the 26th of Ramadan, at 17:50: before iftar is open.
+TodayWindows _ramadanIftar() {
+  final night = _ramadanNight();
+  final iftar = night.windows.singleWhere(
+    (window) => window.type == DuaWindowType.iftar,
+  );
+  return TodayWindows(day: night.day, windows: night.windows, hero: [iftar]);
 }
