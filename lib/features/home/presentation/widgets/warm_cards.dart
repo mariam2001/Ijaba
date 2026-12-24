@@ -58,14 +58,11 @@ class EtiquetteEntryCard extends StatelessWidget {
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      context.tr(
+                      // "١٢ أدبًا": Arabic's own plural forms.
+                      context.plural(
                         LocaleKeys.home_warm_etiquette_subtitle,
-                        namedArgs: {
-                          'count': localizedDigits(
-                            etiquetteCount,
-                            language,
-                          ),
-                        },
+                        etiquetteCount,
+                        args: [localizedDigits(etiquetteCount, language)],
                       ),
                       style: context.textStyles.listCardCaption.copyWith(
                         fontSize: 11.5.sp,
@@ -95,38 +92,63 @@ class WelcomeCardView extends StatelessWidget {
 
   final VoidCallback onDismiss;
 
+  @override
+  Widget build(BuildContext context) => NoticeCardView(
+    title: context.tr(LocaleKeys.home_warm_welcome_title),
+    body: context.tr(LocaleKeys.home_warm_welcome_body),
+    onDismiss: onDismiss,
+  );
+}
+
+/// The welcome card's look, for any one-time note on Home (the welcome, the
+/// seasons' greetings): a title and a line on green. Tap to put it away.
+class NoticeCardView extends StatelessWidget {
+  const NoticeCardView({
+    required this.title,
+    required this.body,
+    required this.onDismiss,
+    super.key,
+  });
+
+  final String title;
+  final String body;
+  final VoidCallback onDismiss;
+
   /// On green in both themes, like the hero card.
   static const _fixed = AppColors.day;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onDismiss,
-    child: Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(20.r),
-      decoration: BoxDecoration(
-        color: context.colors.green,
-        borderRadius: BorderRadius.circular(22.r),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.tr(LocaleKeys.home_warm_welcome_title),
-            style: context.textStyles.greeting.copyWith(
-              fontSize: 19.sp,
-              color: _fixed.paperSoft,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      onTap: onDismiss,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(20.r),
+        decoration: BoxDecoration(
+          color: context.colors.green,
+          borderRadius: BorderRadius.circular(22.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: context.textStyles.greeting.copyWith(
+                fontSize: 19.sp,
+                color: _fixed.paperSoft,
+              ),
             ),
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            context.tr(LocaleKeys.home_warm_welcome_body),
-            style: context.textStyles.body.copyWith(
-              fontSize: 13.sp,
-              color: _fixed.greenPale,
+            SizedBox(height: 6.h),
+            Text(
+              body,
+              style: context.textStyles.body.copyWith(
+                fontSize: 13.sp,
+                color: _fixed.greenPale,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

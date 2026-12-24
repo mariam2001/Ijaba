@@ -16,4 +16,6 @@ enum CacheKey {
   completions,
   duaDays,
   duaRecords,
+  hijriOffset,
+  seasonCards,
 }

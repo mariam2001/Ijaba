@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// The app's own line icons (assets/icons — 24px masters, 1.5 stroke, round
-/// caps: the weight of the Lucide `…300` icons used elsewhere). The rain
-/// and lantern icons there are kept for v1.1.
+/// caps: the weight of the Lucide `…300` icons used elsewhere). The lantern
+/// is Ramadan's (before iftar); the rain icon is kept for later.
 enum AppIcon {
   adhanIqama('ic_adhan_iqama'),
   afterPrayer('ic_after_prayer'),
@@ -11,6 +11,7 @@ enum AppIcon {
   evening('ic_evening'),
   fridayHour('ic_friday_hour'),
   ijabaMark('ic_ijaba_mark'),
+  lantern('ic_lantern'),
   lastThird('ic_last_third'),
   morning('ic_morning'),
   mushaf('ic_mushaf'),

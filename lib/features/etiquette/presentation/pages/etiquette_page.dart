@@ -125,7 +125,7 @@ class _VerseCard extends StatelessWidget {
                 ),
                 SizedBox(height: 6.h),
                 Text(
-                  reminders[1].arabic,
+                  generalReminders[1].arabic,
                   textDirection: TextDirection.rtl,
                   style: context.textStyles.dua.copyWith(
                     fontSize: 30.sp,

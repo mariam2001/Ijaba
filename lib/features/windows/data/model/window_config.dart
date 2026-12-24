@@ -28,6 +28,12 @@ abstract class WindowConfig with _$WindowConfig {
 
     /// How long the after-prayer window stays open.
     @Default(Duration(minutes: 20)) Duration afterPrayerDuration,
+
+    /// Ramadan: how long before Maghrib "قبيل الإفطار" opens.
+    @Default(Duration(minutes: 30)) Duration iftarLead,
+
+    /// Ramadan: how long before Fajr the suhoor window opens.
+    @Default(Duration(minutes: 30)) Duration suhoorLead,
   }) = _WindowConfig;
 
   /// Stored in whole minutes; anything missing or unknown falls back to the
@@ -46,6 +52,8 @@ abstract class WindowConfig with _$WindowConfig {
           minutes(json['prayerDuration']) ?? defaults.prayerDuration,
       afterPrayerDuration:
           minutes(json['afterPrayerDuration']) ?? defaults.afterPrayerDuration,
+      iftarLead: minutes(json['iftarLead']) ?? defaults.iftarLead,
+      suhoorLead: minutes(json['suhoorLead']) ?? defaults.suhoorLead,
     );
   }
 
@@ -56,6 +64,8 @@ abstract class WindowConfig with _$WindowConfig {
     },
     'prayerDuration': prayerDuration.inMinutes,
     'afterPrayerDuration': afterPrayerDuration.inMinutes,
+    'iftarLead': iftarLead.inMinutes,
+    'suhoorLead': suhoorLead.inMinutes,
   };
 
   Duration iqamaDelay(Prayer prayer) => iqamaDelays[prayer] ?? Duration.zero;

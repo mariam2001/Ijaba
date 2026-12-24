@@ -59,4 +59,4 @@ final class TodayWindowsProvider
   }
 }
 
-String _$todayWindowsHash() => r'dff9427530049122bf896b7d52c51971efe29843';
+String _$todayWindowsHash() => r'01ba5e6bf7f81d7e579ff9f44d6f4c92d1312a2f';

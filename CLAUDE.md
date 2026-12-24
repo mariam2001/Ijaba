@@ -202,13 +202,13 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   fades out at its foot (`ShaderMask`). The progress bar and button run full
   width below.
   The card colour and Amiri title stay as in the design. "نوافذ اليوم" lists
-  the day's windows (`TodayWindows.windows`) still to end, and those
-  finished even once they have (the ones gone by unfinished drop off — no
-  "missed" state); rows are cards (Figma ١٦ updated, `WindowRow`): icon on a
+  the whole day's windows (`TodayWindows.windows`; Mariam's call — not just
+  those left); one gone by unfinished is faded with "الظهر · انتهت · ١١:٤٠" (no red,
+  like a silent one); rows are cards (Figma ١٦ updated, `WindowRow`): icon on a
   tile, finished → honey tile with `DoneBadge` and "أتممتها اليوم ✓ الساعة
   ٦:٢٥ ص" (the ✓ is Lucide's: neither font has one), open → ruled in green
   on the recessed paper, silent → faded. The header's end reads "أتممت ٣ من ٤
-  اليوم" (of the rows listed) once one is done, else the "تعديل" link to the
+  اليوم" (of the day's windows) once one is done, else the "تعديل" link to the
   Windows tab. A tap opens the window's Dua screen, finished or not (ours —
   the design's rows aren't buttons). The Hijri date is Umm al-Qura by
   civil date (package `hijri`; month names come from l10n). "Make dua now"
@@ -263,12 +263,44 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   with no Arabic letters runs left-to-right. Tests that need them override
   `bundledDuaCatalogProvider`; overriding `duaCatalogProvider` leaves them
   out. Not in v1: reminders per dua, sharing, backup.
-- The dua list (68, researched with Mariam's go-ahead) and how it was
+- Seasons (`features/seasons`; Ramadan and Arafah ship dormant and switch
+  themselves on by the Hijri date — Mariam's "Ramadan dua buddy"):
+  `SeasonCalendar` (Umm al-Qura via `hijri`, moved by the user's
+  `HijriOffset` ±2 days — Settings "التاريخ الهجري", `CacheKey.hijriOffset`;
+  Ramadan 1448 = 8 Feb–8 Mar 2027, Arafah 15 May) gives each dua day a
+  `SeasonDay` (its night is the eve of the next Hijri day: the night of the
+  21st follows the 20th's Maghrib). `WindowCalculator` adds, on their days:
+  `iftar` (the last `WindowConfig.iftarLead` before Maghrib, default 30 min;
+  framed as the fasting person's dua — the "at iftar" narrations are weak),
+  `suhoor` (`suhoorLead` before the Fajr that begins a fast), `qadrNight`
+  (the last ten: Isha→Fajr, `DuaWindow.ramadanNight`, odd nights marked),
+  `arafah` (Fajr→Maghrib) — Settings "أوقات رمضان" sets the two leads.
+  They flow through Home's rows, the hero (`featurePriority`), records,
+  alerts (warm wording, Windows tab switches "رمضان" and "يوم عرفة"), the
+  custom-dua editor's choices. `EnabledWindowTypes` now saves
+  `{on, known}` so a window added in an update starts on (the old list
+  format reads as the first versions' six). In Ramadan Home's week becomes
+  `RamadanTracker` (`RamadanMonth`, same records, ten days a row, the last
+  ten named; no design — the week's card); `SeasonCard`s (Ramadan from its
+  eve, the last ten, Eid 1–3 Shawwal, Arafah) show once a year on Home in
+  the welcome card's look (`NoticeCardView`; dismissed ids in
+  `CacheKey.seasonCards`); the reminder card takes `remindersFor(season)`
+  (the year's now include three hadith on dua's virtue). Etiquette gained
+  "أكثِر من الدعاء في الرخاء" and "اغتنم دعوة الصائم" (12 items, plural
+  forms in "١٢ أدبًا"). Icons: iftar the lantern, suhoor the tasbih,
+  qadrNight the mushaf (97:1), arafah the dua hands. Illustrations
+  `hero_iftar/suhoor/qadr/arafah.svg` are placeholders (copies of
+  evening/last third/last third/friday) until the designer's art replaces
+  them, same names. Debug builds only: Settings' "معاينة المواسم" moves the
+  calendar (`SeasonPreview`, not saved) to day 1, night 27, Eid or Arafah.
+- The dua list (71, researched with Mariam's go-ahead) and how it was
   made — sources, grading bar, exclusions, the source checks — is in
   `docs/DUA_SOURCES.md`. The base 50 are `verified` (Mariam's sign-off after
   the 2026-11-14 check, which dropped one whose grading al-Albani
   retracted); the 18 waking/sleep adhkar (Hisn al-Muslim 1–4, 99–111)
-  after the 2026-11-18 checks. All 68 are `verified`.
+  after the 2026-11-18 checks; the 3 for Ramadan and Arafah after the
+  2026-12-24 checks (sunnah.com now blocks scripts: text and gradings from
+  the hadith-api mirror of the same collections). All 71 are `verified`.
   When adding duas: cut the Arabic from the source (sunnah.com primary page,
   official Hisn al-Muslim text, Quran API) rather than retyping it; only
   well-authenticated narrations; cite the reference you checked, with its
@@ -356,7 +388,8 @@ and prayer reminders. **The spec is `docs/HANDOVER.md` — read it first.** (Its
   `build/design_check/night/` (the night Dua frame is the one to compare).
   Home's moment is Thursday's night, with `designDuaRecords()` finishing
   three windows (frame ١٦ updated); 26–28 scroll to Home's rows (ar/en) and
-  Settings' foot.
+  Settings' foot; 29–31 are Home on the night of the 27th of Ramadan (the
+  calendar moved so that Thursday is the 26th).
 
 - Play Store assets: `flutter test tool/store_assets/store_assets_test.dart`
   renders the screenshots (Arabic and English, 1080 × 1920, real duas) and

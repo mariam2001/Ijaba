@@ -31,4 +31,8 @@ const _$DuaWindowTypeEnumMap = {
   DuaWindowType.fridayHour: 'fridayHour',
   DuaWindowType.morningAdhkar: 'morningAdhkar',
   DuaWindowType.eveningAdhkar: 'eveningAdhkar',
+  DuaWindowType.iftar: 'iftar',
+  DuaWindowType.suhoor: 'suhoor',
+  DuaWindowType.qadrNight: 'qadrNight',
+  DuaWindowType.arafah: 'arafah',
 };

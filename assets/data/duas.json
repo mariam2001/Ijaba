@@ -256,6 +256,42 @@
       ]
     },
     {
+      "id": "sahar-amanna",
+      "arabic": "رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ",
+      "transliteration": "Rabbana innana amanna faghfir lana dhunubana wa qina 'adhaban-nar",
+      "meaning": {
+        "en": "Our Lord, we have believed, so forgive us our sins and protect us from the punishment of the Fire."
+      },
+      "source": {
+        "ar": "آل عمران: ١٦ — دعاء من وصفهم الله بأنهم «المستغفرين بالأسحار» (١٧)",
+        "en": "Al 'Imran 3:16 — the prayer of those Allah praises as \"seeking forgiveness before dawn\" (3:17)"
+      },
+      "url": "https://quran.com/3/16-17",
+      "verified": true,
+      "repeat": 1,
+      "windows": [
+        "suhoor"
+      ]
+    },
+    {
+      "id": "arafah-tahlil",
+      "arabic": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "transliteration": "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir",
+      "meaning": {
+        "en": "None has the right to be worshipped but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things."
+      },
+      "source": {
+        "ar": "رواه الترمذي (٣٥٨٥)، وحسّنه الألباني — «خير الدعاء دعاء يوم عرفة، وخير ما قلت أنا والنبيون من قبلي»",
+        "en": "Jami' at-Tirmidhi 3585, hasan (al-Albani) — \"The best supplication is that of the Day of Arafah, and the best of what I and the prophets before me have said\""
+      },
+      "url": "https://sunnah.com/tirmidhi:3585",
+      "verified": true,
+      "repeat": 1,
+      "windows": [
+        "arafah"
+      ]
+    },
+    {
       "id": "afw",
       "arabic": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
       "transliteration": "Allahumma innaka afuwwun tuhibbul afwa fa'fu anni",
@@ -273,7 +309,10 @@
       "windows": [
         "lastThirdOfNight",
         "adhanToIqama",
-        "fridayHour"
+        "fridayHour",
+        "iftar",
+        "qadrNight",
+        "arafah"
       ],
       "general": true
     },
@@ -294,7 +333,9 @@
       "windows": [
         "lastThirdOfNight",
         "morningAdhkar",
-        "eveningAdhkar"
+        "eveningAdhkar",
+        "suhoor",
+        "qadrNight"
       ],
       "general": true
     },
@@ -315,7 +356,8 @@
       "windows": [
         "lastThirdOfNight",
         "adhanToIqama",
-        "fridayHour"
+        "fridayHour",
+        "qadrNight"
       ],
       "general": true
     },
@@ -334,7 +376,9 @@
       "verified": true,
       "repeat": 1,
       "windows": [
-        "lastThirdOfNight"
+        "lastThirdOfNight",
+        "suhoor",
+        "qadrNight"
       ],
       "general": true
     },
@@ -353,7 +397,8 @@
       "verified": true,
       "repeat": 1,
       "windows": [
-        "lastThirdOfNight"
+        "lastThirdOfNight",
+        "suhoor"
       ],
       "general": true
     },
@@ -394,7 +439,10 @@
       "windows": [
         "lastThirdOfNight",
         "adhanToIqama",
-        "fridayHour"
+        "fridayHour",
+        "iftar",
+        "qadrNight",
+        "arafah"
       ],
       "general": true
     },
@@ -415,7 +463,10 @@
       "windows": [
         "adhanToIqama",
         "fridayHour",
-        "lastThirdOfNight"
+        "lastThirdOfNight",
+        "iftar",
+        "qadrNight",
+        "arafah"
       ],
       "general": true
     },
@@ -436,7 +487,10 @@
       "windows": [
         "lastThirdOfNight",
         "adhanToIqama",
-        "fridayHour"
+        "fridayHour",
+        "iftar",
+        "qadrNight",
+        "arafah"
       ],
       "general": true
     },
@@ -455,7 +509,9 @@
       "verified": true,
       "repeat": 1,
       "windows": [
-        "lastThirdOfNight"
+        "lastThirdOfNight",
+        "iftar",
+        "arafah"
       ],
       "general": true
     },
@@ -475,7 +531,8 @@
       "repeat": 1,
       "windows": [
         "lastThirdOfNight",
-        "fridayHour"
+        "fridayHour",
+        "qadrNight"
       ],
       "general": true
     },
@@ -533,7 +590,10 @@
       "repeat": 1,
       "windows": [
         "lastThirdOfNight",
-        "fridayHour"
+        "fridayHour",
+        "iftar",
+        "qadrNight",
+        "arafah"
       ],
       "general": true
     },
@@ -573,7 +633,9 @@
       "repeat": 1,
       "windows": [
         "lastThirdOfNight",
-        "fridayHour"
+        "fridayHour",
+        "iftar",
+        "arafah"
       ],
       "general": true
     },
@@ -945,7 +1007,8 @@
       "repeat": 100,
       "windows": [
         "morningAdhkar",
-        "lastThirdOfNight"
+        "lastThirdOfNight",
+        "suhoor"
       ]
     },
     {
@@ -1270,6 +1333,24 @@
       "repeat": 1,
       "occasions": [
         "sleep"
+      ]
+    },
+    {
+      "id": "iftar",
+      "arabic": "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ",
+      "transliteration": "Dhahabaz-zama'u wabtallatil-'uruqu wa thabatal-ajru in sha' Allah",
+      "meaning": {
+        "en": "Thirst has gone, the veins are moist, and the reward is certain, if Allah wills."
+      },
+      "source": {
+        "ar": "رواه أبو داود (٢٣٥٧)، وحسّنه الألباني — يقال عند الإفطار",
+        "en": "Sunan Abi Dawud 2357, hasan (al-Albani) — said on breaking the fast"
+      },
+      "url": "https://sunnah.com/abudawud:2357",
+      "verified": true,
+      "repeat": 1,
+      "windows": [
+        "iftar"
       ]
     }
   ]

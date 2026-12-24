@@ -17,4 +17,21 @@ enum DuaWindowType {
 
   /// Asr until Maghrib.
   eveningAdhkar,
+
+  // The seasons' windows (`SeasonDay`): built only on their days.
+
+  /// Ramadan: the last stretch of the fast before Maghrib (the fasting
+  /// person's dua), ending with the iftar dua.
+  iftar,
+
+  /// Ramadan: before the Fajr that begins a fast — suhoor, and seeking
+  /// forgiveness before dawn.
+  suhoor,
+
+  /// The last ten nights of Ramadan, from Isha to Fajr: seeking Laylat
+  /// al-Qadr.
+  qadrNight,
+
+  /// The Day of Arafah (9 Dhul Hijjah), Fajr to Maghrib.
+  arafah,
 }

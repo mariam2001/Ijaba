@@ -102,8 +102,7 @@ class WeekTracker extends StatelessWidget {
   }
 }
 
-/// One day: its mark over its name. A day lighting up (back from the
-/// completion screen) pops its star in.
+/// One day: its mark over its name.
 class _Day extends StatelessWidget {
   const _Day({required this.mark, required this.friday, required this.label});
 
@@ -111,80 +110,15 @@ class _Day extends StatelessWidget {
   final bool friday;
   final String label;
 
-  static const _size = 34.0;
-
-  /// The star stays white in both themes: it sits on honey.
-  static final _star = AppColors.day.paperSoft;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final today = mark == DayMark.today || mark == DayMark.todayDone;
-    final lit = mark == DayMark.done || mark == DayMark.todayDone;
-
-    final Widget circle = switch (mark) {
-      DayMark.done || DayMark.todayDone => Container(
-        width: _size.r,
-        height: _size.r,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colors.honey,
-          // Today's green ring, a breath away from the honey.
-          border: mark == DayMark.todayDone
-              ? Border.all(color: colors.greenInk, width: 2)
-              : null,
-        ),
-        // Friday's star is bigger: a special day.
-        child: LogoStar(height: (friday ? 20 : 13).r, color: _star),
-      ),
-      DayMark.today => Container(
-        width: _size.r,
-        height: _size.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.greenInk, width: 2),
-        ),
-      ),
-      // Quiet sand: the recessed paper by day; by night that's near black,
-      // so the hairline colour instead.
-      DayMark.missed => Container(
-        width: _size.r,
-        height: _size.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colors.isNight ? colors.line : colors.paperWarm,
-          border: Border.all(color: colors.line),
-        ),
-      ),
-      DayMark.future => CustomPaint(
-        size: Size.square(_size.r),
-        painter: _DashedCircle(colors.line),
-      ),
-    };
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedSwitcher(
-          // A pause first, so Home is back in view (PlayOnScreen) for it.
-          duration: Motion.of(
-            context,
-            Motion.long + const Duration(milliseconds: 220),
-          ),
-          transitionBuilder: (child, animation) => ScaleTransition(
-            scale: CurvedAnimation(
-              parent: animation,
-              curve: Interval(
-                0.3,
-                1,
-                curve: lit ? Curves.easeOutBack : Curves.easeOut,
-              ),
-            ),
-            child: FadeTransition(opacity: animation, child: child),
-          ),
-          child: KeyedSubtree(key: ValueKey(mark), child: circle),
-        ),
+        // Friday's star is bigger: a special day.
+        DayDot(mark: mark, size: 34, star: friday ? 20 : 13),
         SizedBox(height: 6.h),
         // Shrinks rather than overflowing with a large system font.
         FittedBox(
@@ -200,6 +134,95 @@ class _Day extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A day's mark (Figma ١٨), for the week and Ramadan's month: honey with the
+/// logo's star when done, a green ring today, quiet sand gone by, dashed to
+/// come. A day lighting up (back from the completion screen) pops its star
+/// in.
+class DayDot extends StatelessWidget {
+  const DayDot({
+    required this.mark,
+    required this.size,
+    required this.star,
+    super.key,
+  });
+
+  final DayMark mark;
+
+  /// Diameter and star height, in design pixels.
+  final double size;
+  final double star;
+
+  /// The star stays white in both themes: it sits on honey.
+  static final _star = AppColors.day.paperSoft;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final lit = mark == DayMark.done || mark == DayMark.todayDone;
+    final diameter = size.r;
+
+    final Widget circle = switch (mark) {
+      DayMark.done || DayMark.todayDone => Container(
+        width: diameter,
+        height: diameter,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.honey,
+          // Today's green ring, a breath away from the honey.
+          border: mark == DayMark.todayDone
+              ? Border.all(color: colors.greenInk, width: 2)
+              : null,
+        ),
+        child: LogoStar(height: star.r, color: _star),
+      ),
+      DayMark.today => Container(
+        width: diameter,
+        height: diameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.greenInk, width: 2),
+        ),
+      ),
+      // Quiet sand: the recessed paper by day; by night that's near black,
+      // so the hairline colour instead.
+      DayMark.missed => Container(
+        width: diameter,
+        height: diameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.isNight ? colors.line : colors.paperWarm,
+          border: Border.all(color: colors.line),
+        ),
+      ),
+      DayMark.future => CustomPaint(
+        size: Size.square(diameter),
+        painter: _DashedCircle(colors.line),
+      ),
+    };
+
+    return AnimatedSwitcher(
+      // A pause first, so Home is back in view (PlayOnScreen) for it.
+      duration: Motion.of(
+        context,
+        Motion.long + const Duration(milliseconds: 220),
+      ),
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Interval(
+            0.3,
+            1,
+            curve: lit ? Curves.easeOutBack : Curves.easeOut,
+          ),
+        ),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: KeyedSubtree(key: ValueKey(mark), child: circle),
     );
   }
 }

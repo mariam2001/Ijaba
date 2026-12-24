@@ -14,6 +14,7 @@ import 'package:ijaba/features/alerts/presentation/controller/alerts_controller.
 import 'package:ijaba/features/alerts/presentation/controller/launch_link_controller.dart';
 import 'package:ijaba/features/onboarding/presentation/controller/onboarding_controller.dart';
 import 'package:ijaba/features/prayer_times/presentation/controller/prayer_times_controller.dart';
+import 'package:ijaba/features/seasons/presentation/controller/seasons_controller.dart';
 import 'package:ijaba/features/settings/presentation/controller/theme_controller.dart';
 import 'package:ijaba/features/windows/presentation/controller/enabled_windows_controller.dart';
 import 'package:ijaba/features/windows/presentation/controller/window_config_controller.dart';
@@ -92,6 +93,8 @@ class _AlertScheduler extends HookConsumerWidget {
     final location = ref.watch(prayerLocationProvider);
     final settings = ref.watch(prayerSettingsProvider);
     final windowConfig = ref.watch(windowConfigProvider);
+    // The Hijri adjustment moves Ramadan's and Arafah's windows.
+    final seasons = ref.watch(seasonCalendarProvider);
 
     void reschedule({bool force = false}) => ref
         .read(alertsControllerProvider.notifier)
@@ -101,7 +104,7 @@ class _AlertScheduler extends HookConsumerWidget {
         (_) => reschedule(force: true),
       );
       return null;
-    }, [localeName, enabled, location, settings, windowConfig]);
+    }, [localeName, enabled, location, settings, windowConfig, seasons]);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) reschedule();
     });

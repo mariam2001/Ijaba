@@ -8,21 +8,25 @@ import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/features/home/data/reminders.dart';
 import 'package:ijaba/generated/locale_keys.g.dart';
 
-/// "تذكير · يتجدّد كلما فتحت التطبيق" (Figma ١٦): a verse about dua, a
-/// different one each time the app opens; swipe sideways for the others.
-/// The dots say which. The card takes the verse's height.
+/// "تذكير · يتجدّد كلما فتحت التطبيق" (Figma ١٦): a verse or hadith about
+/// dua — the season's in Ramadan and on Arafah — a different one each time
+/// the app opens; swipe sideways for the others. The dots say which. The
+/// card takes the text's height.
 class ReminderCard extends HookWidget {
-  const ReminderCard({required this.start, super.key});
+  const ReminderCard({required this.start, required this.items, super.key});
 
-  /// The reminder to open on.
+  /// The reminder to open on: a running count, taken round [items].
   final int start;
+
+  final List<Reminder> items;
 
   @override
   Widget build(BuildContext context) {
     final page = useState(start);
+    final reminders = items;
     final english = context.locale.languageCode != 'ar';
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final reminder = reminders[page.value];
+    final reminder = reminders[page.value % reminders.length];
 
     // A swipe towards the reading direction's start brings the next one.
     void swiped(DragEndDetails details) {
@@ -93,7 +97,7 @@ class ReminderCard extends HookWidget {
             SizedBox(height: 10.h),
             CardDots(
               count: reminders.length,
-              index: page.value,
+              index: page.value % reminders.length,
               activeColor: context.colors.honey,
               color: context.colors.line,
             ),

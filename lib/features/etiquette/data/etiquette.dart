@@ -22,6 +22,8 @@ const etiquette = [
   Etiquette('hands'),
   Etiquette('repeat'),
   Etiquette('others'),
+  Etiquette('ease'),
+  Etiquette('fasting'),
   Etiquette('times'),
   Etiquette('haste', avoid: true),
   Etiquette('sin', avoid: true),

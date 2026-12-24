@@ -8,7 +8,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'enabled_windows_controller.g.dart';
 
 /// Which windows alert, as switched on the Windows screen. Windows that are
-/// off still show on Home, faded as silent.
+/// off still show on Home, faded as silent. Saved with the windows the app
+/// knew of at the time, so a window added in an update (Ramadan's, Arafah)
+/// starts on, as for a new user, rather than looking switched off.
 @Riverpod(keepAlive: true)
 class EnabledWindowTypes extends _$EnabledWindowTypes {
   /// As in the design: everything on except after-prayer, which the
@@ -19,6 +21,21 @@ class EnabledWindowTypes extends _$EnabledWindowTypes {
     DuaWindowType.fridayHour,
     DuaWindowType.morningAdhkar,
     DuaWindowType.eveningAdhkar,
+    DuaWindowType.iftar,
+    DuaWindowType.suhoor,
+    DuaWindowType.qadrNight,
+    DuaWindowType.arafah,
+  };
+
+  /// The windows of the first versions, which saved only a list of those
+  /// switched on.
+  static const _firstVersions = {
+    DuaWindowType.lastThirdOfNight,
+    DuaWindowType.adhanToIqama,
+    DuaWindowType.afterPrayer,
+    DuaWindowType.fridayHour,
+    DuaWindowType.morningAdhkar,
+    DuaWindowType.eveningAdhkar,
   };
 
   @override
@@ -26,10 +43,19 @@ class EnabledWindowTypes extends _$EnabledWindowTypes {
     final saved = ref.watch(SimpleCache.provider).read(CacheKey.enabledWindows);
     if (saved == null) return defaults;
     final byName = DuaWindowType.values.asNameMap();
-    return {
-      for (final name in (jsonDecode(saved) as List).cast<String>())
-        ?byName[name],
+    Set<DuaWindowType> named(List<Object?> names) => {
+      for (final name in names.cast<String>()) ?byName[name],
     };
+    final json = jsonDecode(saved);
+    final (on, known) = switch (json) {
+      final List<Object?> on => (named(on), _firstVersions),
+      final Map<String, Object?> map => (
+        named(map['on']! as List<Object?>),
+        named(map['known']! as List<Object?>),
+      ),
+      _ => (defaults, DuaWindowType.values.toSet()),
+    };
+    return {...on, ...defaults.difference(known)};
   }
 
   /// Switches [types] on or off together (one switch covers both adhkar).
@@ -39,7 +65,10 @@ class EnabledWindowTypes extends _$EnabledWindowTypes {
         .read(SimpleCache.provider)
         .write(
           CacheKey.enabledWindows,
-          jsonEncode([for (final type in state) type.name]),
+          jsonEncode({
+            'on': [for (final type in state) type.name],
+            'known': [for (final type in DuaWindowType.values) type.name],
+          }),
         );
   }
 }

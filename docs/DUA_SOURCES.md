@@ -1,11 +1,73 @@
 # Dua sources
 
-The dua database is `assets/data/duas.json`: 68 duas, all
+The dua database is `assets/data/duas.json`: 71 duas, all
 `"verified": true` on Mariam's sign-off after the source checks below — the
 base 50 on 2026-11-14, the 18 adhkar for waking and before sleep (the
-Library's alert-free shelves) on 2026-11-18. A dua added later starts with
+Library's alert-free shelves) on 2026-11-18, the 3 for Ramadan and Arafah on
+2026-12-24 (her go-ahead to research and complete them). A dua added later starts with
 `"verified": false`, so the app shows "[verify attribution before release]"
 under it until its source is checked.
+
+## Ramadan and Arafah — 2026-12-24
+
+For the seasons (Ramadan's windows — before iftar, suhoor, the last ten
+nights — and the Day of Arafah), checked to the same bar: in Bukhari or
+Muslim, or graded sahih or hasan by al-Albani. sunnah.com now refuses
+automated reads (Cloudflare), so the Arabic and the gradings were taken from
+the same collections' text as served by the open
+[hadith-api](https://github.com/fawazahmed0/hadith-api) mirror (jsDelivr:
+`editions/ara-<book>/<number>.json`, which carries sunnah.com's text and its
+graders: al-Albani, Shu'ayb al-Arna'ut, Zubair Ali Zai, Ahmad Shakir…); the
+links below are sunnah.com's, to check by hand. Verses from
+api.alquran.cloud ("quran-simple"). The Arabic in the app is cut from those
+texts, never retyped.
+
+### New duas
+
+| id | Text | Source | Grading |
+| --- | --- | --- | --- |
+| `iftar` | ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ — said on breaking the fast | [Abu Dawud 2357](https://sunnah.com/abudawud:2357) | al-Albani: hasan; al-Arna'ut: hasan; Zubair Ali Zai: isnad hasan |
+| `sahar-amanna` | رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ | [Al 'Imran 3:16](https://quran.com/3/16-17) — the prayer of «المستغفرين بالأسحار» (3:17) | Quran |
+| `arafah-tahlil` | لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ — «خير الدعاء دعاء يوم عرفة، وخير ما قلت أنا والنبيون من قبلي» | [Tirmidhi 3585](https://sunnah.com/tirmidhi:3585) | al-Albani: hasan; Ahmad Shakir: hasan; Zubair Ali Zai: da'if. Meets our bar through al-Albani |
+
+Already-verified duas tagged for the new windows: before iftar — `afw`,
+`rabbana-atina`, `al-jannah`, `huda-tuqa`, `aslih-li-dini`, `walidayya`,
+`hamm-wal-hazan` (the fasting person asking for the good of both worlds),
+then `iftar`; suhoor — `sahar-amanna`, `sayyid-al-istighfar`,
+`ighfir-li-ma-qaddamtu`, `rabbighfir-li-wa-tub`, `astaghfirullah-wa-atubu`;
+the last ten nights — `afw` first (Aisha asked what to say on Laylat
+al-Qadr: [Tirmidhi 3513](https://sunnah.com/tirmidhi:3513), al-Albani:
+sahih; the app's wording, without «كريم», is Ibn Majah 3850's), then
+`sayyid-al-istighfar`, `zalamtu-nafsi`, `ighfir-li-ma-qaddamtu`,
+`rabbana-atina`, `al-jannah`, `huda-tuqa`, `ya-muqallib`, `walidayya`;
+Arafah — `arafah-tahlil`, then `afw`, `rabbana-atina`, `al-jannah`,
+`huda-tuqa`, `aslih-li-dini`, `walidayya`, `hamm-wal-hazan`.
+
+### Other texts (reminders, cards, alerts, etiquette)
+
+| Where | Text | Source | Grading |
+| --- | --- | --- | --- |
+| Before-iftar window, alert; etiquette "اغتنم دعوة الصائم"; Ramadan reminder | «ثلاث دعوات لا تُرد: دعوة الوالد لولده، ودعوة الصائم، ودعوة المسافر» (Anas) | al-Bayhaqi (6619); via [surahquran.com](https://surahquran.com/Hadith-44590.html) | al-Albani: hasan (Sahih al-Jami' 3032; also in as-Silsila as-Sahiha 3064). Meets our bar |
+| Ramadan reminder | «إذا دخل شهر رمضان فُتّحت أبواب السماء…» | [Bukhari 1899](https://sunnah.com/bukhari:1899) | Bukhari |
+| Suhoor window, alert, reminder | «تسحّروا فإن في السحور بركة» | [Bukhari 1923](https://sunnah.com/bukhari:1923) | Bukhari |
+| Month view's line; reminders | «من صام رمضان…» / «من قام ليلة القدر… غُفر له ما تقدّم من ذنبه» | [Bukhari 1901](https://sunnah.com/bukhari:1901) | Bukhari |
+| Last ten's card; reminder | «تحرَّوا ليلة القدر في الوتر من العشر الأواخر من رمضان» | [Bukhari 2017](https://sunnah.com/bukhari:2017) | Bukhari |
+| Arafah: card, alert, row, reminder | «خير الدعاء دعاء يوم عرفة» | [Tirmidhi 3585](https://sunnah.com/tirmidhi:3585) | as above |
+| Reminders (the year's) | «الدعاء هو العبادة» | [Tirmidhi 3372](https://sunnah.com/tirmidhi:3372), [Abu Dawud 1479](https://sunnah.com/abudawud:1479) | al-Albani: sahih (both) |
+| Reminder; etiquette "أكثِر من الدعاء في الرخاء" | «من سرّه أن يستجيب الله له عند الشدائد والكُرَب فليُكثر الدعاء في الرخاء» | [Tirmidhi 3382](https://sunnah.com/tirmidhi:3382) | al-Albani: hasan; Ahmad Shakir: hasan; Zubair Ali Zai: hasan (at-Tirmidhi: gharib) |
+| Reminder | «لا يردّ القضاء إلا الدعاء» (to the first clause) | [Tirmidhi 2139](https://sunnah.com/tirmidhi:2139) | al-Albani: hasan; Ahmad Shakir: hasan; Zubair Ali Zai: da'if. Meets our bar through al-Albani |
+| Reminders, month view | Al-Baqarah 2:185–186, Adh-Dhariyat 51:18, Al-Qadr 97:3 | api.alquran.cloud | Quran |
+
+The Eid card's «تقبّل الله منا ومنكم» is a greeting, given as one — not
+attributed. The English renderings are ours.
+
+### Left out
+
+| Text | Source | Why |
+| --- | --- | --- |
+| «ثلاثة لا ترد دعوتهم: الصائم حتى يفطر…» | [Tirmidhi 3598](https://sunnah.com/tirmidhi:3598), [Ibn Majah 1752](https://sunnah.com/ibnmajah:1752) | al-Albani: da'if (also Ahmad Shakir, Fu'ad Abd al-Baqi); others hasan. Doesn't meet our bar — so the app says "the fasting person's dua" (al-Bayhaqi, above), not "when he breaks his fast" |
+| «إن للصائم عند فطره لدعوة ما ترد» | [Ibn Majah 1753](https://sunnah.com/ibnmajah:1753) | al-Albani: da'if |
+| «اللهم لك صمت وعلى رزقك أفطرت» | [Abu Dawud 2358](https://sunnah.com/abudawud:2358) | da'if (al-Albani, al-Arna'ut, Zubair Ali Zai; mursal) |
 
 ## Waking and sleep adhkar — 2026-11-18
 

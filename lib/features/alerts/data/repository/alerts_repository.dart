@@ -11,6 +11,7 @@ import 'package:ijaba/features/alerts/data/model/planned_alert.dart';
 import 'package:ijaba/features/prayer_times/data/datasource/prayer_times_calculator.dart';
 import 'package:ijaba/features/prayer_times/data/model/geo_point.dart';
 import 'package:ijaba/features/prayer_times/data/model/prayer_settings.dart';
+import 'package:ijaba/features/seasons/data/model/season.dart';
 import 'package:ijaba/features/windows/data/datasource/window_calculator.dart';
 import 'package:ijaba/features/windows/data/model/dua_window_type.dart';
 import 'package:ijaba/features/windows/data/model/window_config.dart';
@@ -52,6 +53,7 @@ class AlertsRepository {
     required AndroidScheduleMode mode,
     required String localeName,
     WindowConfig config = const WindowConfig(),
+    SeasonCalendar seasons = const SeasonCalendar(),
   }) => guard(() async {
     final now = DateTime.now();
     final days = [
@@ -65,7 +67,7 @@ class AlertsRepository {
         ),
     ];
     final planner = AlertPlanner(
-      windowCalculator: WindowCalculator(config: config),
+      windowCalculator: WindowCalculator(config: config, seasons: seasons),
       leadTimes: _planner.leadTimes,
     );
     final alerts = planner.plan(

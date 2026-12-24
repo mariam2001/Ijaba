@@ -50,7 +50,7 @@ final class AlertsControllerProvider
   }
 }
 
-String _$alertsControllerHash() => r'ba4dedd534558bf6d6205e971764314b312c8e8b';
+String _$alertsControllerHash() => r'd357c02b8e1a429c318bb05c0acf13498ffccf99';
 
 /// Keeps the coming days' window alerts scheduled. The app calls
 /// [reschedule] on start, on every return to the foreground, and when the

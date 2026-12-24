@@ -1,5 +1,6 @@
 import 'package:adhan_dart/adhan_dart.dart' show CalculationMethod, Madhab;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:ijaba/config/themes/app_theme_context.dart';
 import 'package:ijaba/core/components/made_by_credit.dart';
 import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/components/option_sheet.dart';
+import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/alerts/data/datasource/notification_service.dart';
 import 'package:ijaba/features/location/data/model/city.dart';
 import 'package:ijaba/features/location/data/model/saved_location.dart';
@@ -18,10 +20,12 @@ import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
 import 'package:ijaba/features/prayer_times/presentation/controller/prayer_times_controller.dart';
 import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
 import 'package:ijaba/features/progress/presentation/widgets/days_card.dart';
+import 'package:ijaba/features/seasons/presentation/controller/seasons_controller.dart';
 import 'package:ijaba/features/settings/presentation/controller/theme_controller.dart';
 import 'package:ijaba/features/settings/presentation/widgets/about_sheet.dart';
 import 'package:ijaba/features/settings/presentation/widgets/adjustment_sheet.dart';
 import 'package:ijaba/features/settings/presentation/widgets/iqama_sheet.dart';
+import 'package:ijaba/features/settings/presentation/widgets/season_sheets.dart';
 import 'package:ijaba/features/settings/presentation/widgets/settings_section.dart';
 import 'package:ijaba/features/windows/data/model/window_config.dart';
 import 'package:ijaba/features/windows/presentation/controller/window_config_controller.dart';
@@ -44,6 +48,7 @@ class SettingsPage extends ConsumerWidget {
     final notifications = ref.read(NotificationService.provider);
     final themePreference = ref.watch(themeControllerProvider);
     final duaDays = ref.watch(duaDaysProvider);
+    final season = ref.watch(seasonTodayProvider);
 
     String madhabName(Madhab madhab) => context.tr(
       madhab == Madhab.hanafi
@@ -137,10 +142,49 @@ class SettingsPage extends ConsumerWidget {
                     child: const AdjustmentSheet(),
                   ),
                 ),
+                // The seasons: Ramadan's and Arafah's days, and Ramadan's
+                // windows, follow these.
+                SettingsRow(
+                  title: context.tr(LocaleKeys.settings_hijri),
+                  value: hijriDateText(context, season.today),
+                  onTap: () => showAppSheet<void>(
+                    context: context,
+                    title: context.tr(LocaleKeys.settings_hijri),
+                    child: const HijriSheet(),
+                  ),
+                ),
+                SettingsRow(
+                  title: context.tr(LocaleKeys.settings_ramadan_times),
+                  // "٣٠ و٣٠ دقيقة": a middle dot would read as an Arabic
+                  // zero.
+                  value: context.tr(
+                    LocaleKeys.settings_ramadan_times_value,
+                    namedArgs: {
+                      'iftar': localizedDigits(
+                        windowConfig.iftarLead.inMinutes,
+                        language,
+                      ),
+                      'suhoor': localizedDigits(
+                        windowConfig.suhoorLead.inMinutes,
+                        language,
+                      ),
+                    },
+                  ),
+                  onTap: () => showAppSheet<void>(
+                    context: context,
+                    title: context.tr(LocaleKeys.settings_ramadan_times),
+                    child: const RamadanTimesSheet(),
+                  ),
+                ),
                 SettingsRow(
                   title: context.tr(LocaleKeys.settings_iqama),
+                  // Ramadan's times aside: they have their own row.
                   value: context.tr(
-                    windowConfig == const WindowConfig()
+                    windowConfig.copyWith(
+                              iftarLead: const WindowConfig().iftarLead,
+                              suhoorLead: const WindowConfig().suhoorLead,
+                            ) ==
+                            const WindowConfig()
                         ? LocaleKeys.settings_defaults
                         : LocaleKeys.settings_custom,
                   ),
@@ -255,6 +299,14 @@ class SettingsPage extends ConsumerWidget {
             SizedBox(height: 28.h),
             // Figma ۰و: who makes Ijaba, at the foot.
             const Center(child: MadeByCredit()),
+            // Debug builds only: see a season before it comes.
+            if (kDebugMode) ...[
+              SizedBox(height: 12.h),
+              TextButton(
+                onPressed: () => _previewSeason(context, ref),
+                child: Text(context.tr(LocaleKeys.settings_preview)),
+              ),
+            ],
           ]),
         ),
       ),
@@ -267,6 +319,37 @@ class SettingsPage extends ConsumerWidget {
     ThemePreference.light => LocaleKeys.settings_theme_light,
     ThemePreference.dark => LocaleKeys.settings_theme_dark,
   };
+
+  /// Debug builds only: moves the Hijri calendar so today is the first of
+  /// Ramadan, the night of its 27th, Eid or Arafah — not saved.
+  Future<void> _previewSeason(BuildContext context, WidgetRef ref) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final offset = ref.read(hijriOffsetProvider);
+    final current = ref.read(seasonPreviewProvider);
+    final shifts = [
+      for (final preview in seasonPreviews)
+        switch (preview.target) {
+          null => 0,
+          final target => previewShift(
+            today,
+            month: target.month,
+            day: target.day,
+            offset: offset,
+          ),
+        },
+    ];
+    final shift = await showOptionSheet(
+      context: context,
+      title: context.tr(LocaleKeys.settings_preview),
+      selected: current,
+      options: [
+        for (final (i, preview) in seasonPreviews.indexed)
+          (value: shifts[i], label: context.tr(preview.label), hint: null),
+      ],
+    );
+    if (shift != null) ref.read(seasonPreviewProvider.notifier).set(shift);
+  }
 
   /// GPS (labelled with the nearest bundled city) or a city picked by hand —
   /// as in onboarding; the position stays on the device either way.

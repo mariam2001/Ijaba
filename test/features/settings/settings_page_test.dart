@@ -91,6 +91,13 @@ void main() {
     expect(find.text('الهيئة المصرية العامة للمساحة'), findsOneWidget);
     expect(find.text('الشافعي'), findsOneWidget);
     expect(find.text('±٠ دقيقة'), findsOneWidget);
+    // Ramadan's times: 30 minutes before Maghrib, 30 before Fajr.
+    expect(find.text('٣٠ و٣٠ دقيقة'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('العربية'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('العربية'), findsOneWidget);
   });
 
@@ -150,14 +157,19 @@ void main() {
   testWidgets('switching the language to English', (tester) async {
     await pumpSettings(tester);
 
+    await tester.scrollUntilVisible(
+      find.text('اللغة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('اللغة'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
-    // The title and the tab.
-    expect(find.text('Settings'), findsNWidgets(2));
-    expect(find.text('Calculation method'), findsOneWidget);
+    // The row and the tab (the title is scrolled away).
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
   });
 
   testWidgets('night mode: picking "always dark" saves it and turns night', (
@@ -166,6 +178,8 @@ void main() {
     final cache = await pumpSettings(tester);
     expect(find.text('حسب الهاتف'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('وضع الليل'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('وضع الليل'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ليلي دائمًا'));

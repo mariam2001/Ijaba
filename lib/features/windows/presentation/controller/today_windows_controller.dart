@@ -1,6 +1,7 @@
 import 'package:ijaba/core/controllers/clock_controller.dart';
 import 'package:ijaba/features/prayer_times/data/datasource/prayer_times_calculator.dart';
 import 'package:ijaba/features/prayer_times/presentation/controller/prayer_times_controller.dart';
+import 'package:ijaba/features/seasons/presentation/controller/seasons_controller.dart';
 import 'package:ijaba/features/windows/data/datasource/window_calculator.dart';
 import 'package:ijaba/features/windows/data/model/today_windows.dart';
 import 'package:ijaba/features/windows/presentation/controller/window_config_controller.dart';
@@ -35,6 +36,9 @@ Future<TodayWindows> todayWindows(Ref ref) async {
           settings: settings,
         ),
     ],
-    calculator: WindowCalculator(config: ref.watch(windowConfigProvider)),
+    calculator: WindowCalculator(
+      config: ref.watch(windowConfigProvider),
+      seasons: ref.watch(seasonCalendarProvider),
+    ),
   );
 }

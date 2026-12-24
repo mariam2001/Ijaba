@@ -19,6 +19,8 @@ class WindowConfigController extends _$WindowConfigController {
   static const iqamaRange = (min: 0, max: 60);
   static const prayerRange = (min: 5, max: 30);
   static const afterPrayerRange = (min: 5, max: 60);
+  static const iftarRange = (min: 10, max: 60);
+  static const suhoorRange = (min: 15, max: 90);
 
   @override
   WindowConfig build() {
@@ -59,7 +61,25 @@ class WindowConfigController extends _$WindowConfigController {
     ),
   );
 
-  Future<void> reset() => _save(const WindowConfig());
+  Future<void> nudgeIftarLead(int delta) => _save(
+    state.copyWith(
+      iftarLead: _minutes(state.iftarLead.inMinutes + delta, iftarRange),
+    ),
+  );
+
+  Future<void> nudgeSuhoorLead(int delta) => _save(
+    state.copyWith(
+      suhoorLead: _minutes(state.suhoorLead.inMinutes + delta, suhoorRange),
+    ),
+  );
+
+  /// The iqama sheet's reset: Ramadan's times have their own sheet.
+  Future<void> reset() => _save(
+    const WindowConfig().copyWith(
+      iftarLead: state.iftarLead,
+      suhoorLead: state.suhoorLead,
+    ),
+  );
 
   static Duration _minutes(int value, ({int min, int max}) range) =>
       Duration(minutes: value.clamp(range.min, range.max));

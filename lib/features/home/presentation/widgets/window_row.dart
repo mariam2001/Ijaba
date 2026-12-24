@@ -5,6 +5,7 @@ import 'package:ijaba/config/themes/app_theme_context.dart';
 import 'package:ijaba/core/components/app_icon.dart';
 import 'package:ijaba/core/components/done_badge.dart';
 import 'package:ijaba/core/components/motion.dart';
+import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/progress/data/model/dua_record.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
 import 'package:ijaba/features/windows/data/model/dua_window_type.dart';
@@ -17,8 +18,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// One of "نوافذ اليوم" (Figma ١٦): a card with the window's icon on a
 /// tile, its name and detail, and its start time. Finished today: a honey
 /// tile with ✓ and "أتممتها اليوم ✓ الساعة ٦:٢٥ ص" — it still opens. Open
-/// now: ruled in green. Silent (alert switched off on the Windows screen):
-/// faded. A tap opens the window's duas.
+/// now: ruled in green. Gone by unfinished ("انتهت · ١١:٤٠", no red) or
+/// silent (alert switched off on the Windows screen): faded. A tap opens the
+/// window's duas.
 class WindowRow extends StatelessWidget {
   const WindowRow({
     required this.window,
@@ -50,7 +52,8 @@ class WindowRow extends StatelessWidget {
     final colors = context.colors;
     final open = window.isOpenAt(now);
     final finished = done != null;
-    final faded = !alertOn && !open && !finished;
+    final ended = !window.end.isAfter(now);
+    final faded = (ended || !alertOn) && !open && !finished;
     final ruled = open && !finished;
     final adhkar =
         window.type == DuaWindowType.morningAdhkar ||
@@ -133,7 +136,12 @@ class WindowRow extends StatelessWidget {
                           language: language,
                         ),
                         null => Text(
-                          _detail(context, language, open: open),
+                          _detail(
+                            context,
+                            language,
+                            open: open,
+                            ended: ended,
+                          ),
                           key: const ValueKey('detail'),
                           style: context.textStyles.listCardCaption.copyWith(
                             color: open ? colors.greenInk : colors.muted,
@@ -159,9 +167,25 @@ class WindowRow extends StatelessWidget {
     );
   }
 
-  /// "مفتوحة الآن · حتى ٤:٣٠", "الفجر · تنبيه قبل ٥ دقائق", "الفجر ·
-  /// صامت", "الجمعة · آخر ساعة قبل المغرب".
-  String _detail(BuildContext context, String language, {required bool open}) {
+  /// "مفتوحة الآن · حتى ٤:٣٠", "الظهر · انتهت · ١١:٤٠", "الفجر · تنبيه
+  /// قبل ٥ دقائق", "الفجر · صامت", "الجمعة · آخر ساعة قبل المغرب".
+  String _detail(
+    BuildContext context,
+    String language, {
+    required bool open,
+    required bool ended,
+  }) {
+    if (ended) {
+      return [
+        if (window.prayer case final prayer?) context.tr(prayerNameKey(prayer)),
+        context.tr(
+          LocaleKeys.home_ended,
+          namedArgs: {
+            'time': DateFormat('h:mm', language).format(window.end.toLocal()),
+          },
+        ),
+      ].join(' · ');
+    }
     if (open) {
       return context.tr(
         LocaleKeys.home_open_ends,
@@ -191,6 +215,14 @@ class WindowRow extends StatelessWidget {
           ),
           DuaWindowType.lastThirdOfNight ||
           DuaWindowType.adhanToIqama => alertTimingText(context, leadTime),
+          DuaWindowType.iftar => context.tr(LocaleKeys.home_iftar_hint),
+          DuaWindowType.suhoor => context.tr(LocaleKeys.home_suhoor_hint),
+          DuaWindowType.qadrNight => qadrNightText(
+            context,
+            window.ramadanNight,
+            language,
+          ),
+          DuaWindowType.arafah => context.tr(LocaleKeys.home_arafah_hint),
         },
     ];
     return parts.join(' · ');
@@ -238,4 +270,17 @@ class _DoneLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "الليلة ٢٧ · ليلة وترية" — a night of the last ten, odd ones marked
+/// (Laylat al-Qadr is sought in the odd nights, al-Bukhari 2017).
+String qadrNightText(BuildContext context, int? night, String language) {
+  if (night == null) return '';
+  final text = context.tr(
+    LocaleKeys.home_qadr_night,
+    namedArgs: {'night': localizedDigits(night, language)},
+  );
+  return night.isOdd
+      ? '$text · ${context.tr(LocaleKeys.home_odd_night)}'
+      : text;
 }

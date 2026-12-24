@@ -33,6 +33,10 @@ import 'package:ijaba/features/location/data/model/saved_location.dart';
 import 'package:ijaba/features/onboarding/data/datasource/device_power_settings.dart';
 import 'package:ijaba/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:ijaba/features/prayer_times/data/model/geo_point.dart';
+import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
+import 'package:ijaba/features/seasons/data/model/season.dart';
+import 'package:ijaba/features/seasons/presentation/controller/seasons_controller.dart';
+import 'package:ijaba/features/settings/presentation/widgets/season_sheets.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
 import 'package:ijaba/features/windows/data/model/dua_window_type.dart';
 import 'package:ijaba/features/windows/data/model/today_windows.dart';
@@ -203,6 +207,12 @@ void main() {
     '26_home_rows': (AppRoutes.home, 'ar', _scrollToEnd),
     '27_home_rows_en': (AppRoutes.home, 'en', _scrollToEnd),
     '28_settings_foot': (AppRoutes.settings, 'ar', _scrollToEnd),
+    // No design: Home on the night of the 27th of Ramadan (the calendar
+    // moved so the design's Thursday is the 26th) — the last ten's card, the
+    // month, Ramadan's windows.
+    '29_home_ramadan': (AppRoutes.home, 'ar', null),
+    '30_home_ramadan_rows': (AppRoutes.home, 'ar', _scrollToEnd),
+    '31_home_ramadan_en': (AppRoutes.home, 'en', null),
   };
 
   // The night palette, for every screen but the splash (fixed colours):
@@ -300,8 +310,21 @@ void main() {
               todayWindowsProvider.overrideWith(
                 (ref) async => name.endsWith('25_home_two_open')
                     ? _twoOpen()
+                    : name.contains('ramadan')
+                    ? _ramadanNight()
                     : designTodayWindows(),
               ),
+              if (name.contains('ramadan'))
+                seasonCalendarProvider.overrideWithValue(
+                  SeasonCalendar(
+                    offsetDays: previewShift(
+                      DateTime(2028, 9, 7),
+                      month: 9,
+                      day: 26,
+                      offset: 0,
+                    ),
+                  ),
+                ),
               routerProvider.overrideWithValue(
                 GoRouter(
                   initialLocation: path,
@@ -375,5 +398,48 @@ TodayWindows _twoOpen() {
     day: DateTime(2028, 9, 8),
     windows: [evening, friday],
     hero: [friday, evening],
+  );
+}
+
+/// That Thursday as the 26th of Ramadan, at 03:12 on its night — the 27th:
+/// before iftar and after Dhuhr finished, the night and its last third
+/// open, suhoor to come.
+TodayWindows _ramadanNight() {
+  DateTime at(int day, int hour, int minute) =>
+      DateTime(2028, 9, day, hour, minute).toUtc();
+  final night = DuaWindow(
+    type: DuaWindowType.qadrNight,
+    start: at(7, 19, 30),
+    end: at(8, 4, 30),
+    ramadanNight: 27,
+  );
+  final lastThird = DuaWindow(
+    type: DuaWindowType.lastThirdOfNight,
+    start: at(8, 2, 4),
+    end: at(8, 4, 30),
+  );
+  return TodayWindows(
+    day: DateTime(2028, 9, 7),
+    hero: [lastThird, night],
+    windows: [
+      DuaWindow(
+        type: DuaWindowType.afterPrayer,
+        start: at(7, 11, 50),
+        end: at(7, 12, 10),
+        prayer: Prayer.dhuhr,
+      ),
+      DuaWindow(
+        type: DuaWindowType.iftar,
+        start: at(7, 17, 36),
+        end: at(7, 18, 6),
+      ),
+      night,
+      lastThird,
+      DuaWindow(
+        type: DuaWindowType.suhoor,
+        start: at(8, 4, 0),
+        end: at(8, 4, 30),
+      ),
+    ],
   );
 }

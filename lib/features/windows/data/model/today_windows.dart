@@ -49,8 +49,12 @@ class TodayWindows {
   /// The order of the hero card's windows when several overlap: it opens
   /// on the first.
   static const featurePriority = [
+    DuaWindowType.arafah,
     DuaWindowType.lastThirdOfNight,
+    DuaWindowType.qadrNight,
+    DuaWindowType.iftar,
     DuaWindowType.fridayHour,
+    DuaWindowType.suhoor,
     DuaWindowType.adhanToIqama,
     DuaWindowType.afterPrayer,
     DuaWindowType.morningAdhkar,

@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 mixin _$DuaWindow {
 
  DuaWindowType get type; DateTime get start; DateTime get end;/// The prayer the window belongs to (adhan-to-iqama and after-prayer).
- Prayer? get prayer;
+ Prayer? get prayer;/// For a night of the last ten: which night of Ramadan (21–30).
+ int? get ramadanNight;
 /// Create a copy of DuaWindow
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $DuaWindowCopyWith<DuaWindow> get copyWith => _$DuaWindowCopyWithImpl<DuaWindow>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DuaWindow&&(identical(other.type, type) || other.type == type)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.prayer, prayer) || other.prayer == prayer));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DuaWindow&&(identical(other.type, type) || other.type == type)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.prayer, prayer) || other.prayer == prayer)&&(identical(other.ramadanNight, ramadanNight) || other.ramadanNight == ramadanNight));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,type,start,end,prayer);
+int get hashCode => Object.hash(runtimeType,type,start,end,prayer,ramadanNight);
 
 @override
 String toString() {
-  return 'DuaWindow(type: $type, start: $start, end: $end, prayer: $prayer)';
+  return 'DuaWindow(type: $type, start: $start, end: $end, prayer: $prayer, ramadanNight: $ramadanNight)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $DuaWindowCopyWith<$Res>  {
   factory $DuaWindowCopyWith(DuaWindow value, $Res Function(DuaWindow) _then) = _$DuaWindowCopyWithImpl;
 @useResult
 $Res call({
- DuaWindowType type, DateTime start, DateTime end, Prayer? prayer
+ DuaWindowType type, DateTime start, DateTime end, Prayer? prayer, int? ramadanNight
 });
 
 
@@ -63,13 +64,14 @@ class _$DuaWindowCopyWithImpl<$Res>
 
 /// Create a copy of DuaWindow
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? start = null,Object? end = null,Object? prayer = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? start = null,Object? end = null,Object? prayer = freezed,Object? ramadanNight = freezed,}) {
   return _then(_self.copyWith(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as DuaWindowType,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
 as DateTime,prayer: freezed == prayer ? _self.prayer : prayer // ignore: cast_nullable_to_non_nullable
-as Prayer?,
+as Prayer?,ramadanNight: freezed == ramadanNight ? _self.ramadanNight : ramadanNight // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -154,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer,  int? ramadanNight)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DuaWindow() when $default != null:
-return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
+return $default(_that.type,_that.start,_that.end,_that.prayer,_that.ramadanNight);case _:
   return orElse();
 
 }
@@ -175,10 +177,10 @@ return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer,  int? ramadanNight)  $default,) {final _that = this;
 switch (_that) {
 case _DuaWindow():
-return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
+return $default(_that.type,_that.start,_that.end,_that.prayer,_that.ramadanNight);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +197,10 @@ return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DuaWindowType type,  DateTime start,  DateTime end,  Prayer? prayer,  int? ramadanNight)?  $default,) {final _that = this;
 switch (_that) {
 case _DuaWindow() when $default != null:
-return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
+return $default(_that.type,_that.start,_that.end,_that.prayer,_that.ramadanNight);case _:
   return null;
 
 }
@@ -210,7 +212,7 @@ return $default(_that.type,_that.start,_that.end,_that.prayer);case _:
 
 
 class _DuaWindow extends DuaWindow {
-  const _DuaWindow({required this.type, required this.start, required this.end, this.prayer}): super._();
+  const _DuaWindow({required this.type, required this.start, required this.end, this.prayer, this.ramadanNight}): super._();
   
 
 @override final  DuaWindowType type;
@@ -218,6 +220,8 @@ class _DuaWindow extends DuaWindow {
 @override final  DateTime end;
 /// The prayer the window belongs to (adhan-to-iqama and after-prayer).
 @override final  Prayer? prayer;
+/// For a night of the last ten: which night of Ramadan (21–30).
+@override final  int? ramadanNight;
 
 /// Create a copy of DuaWindow
 /// with the given fields replaced by the non-null parameter values.
@@ -229,16 +233,16 @@ _$DuaWindowCopyWith<_DuaWindow> get copyWith => __$DuaWindowCopyWithImpl<_DuaWin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DuaWindow&&(identical(other.type, type) || other.type == type)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.prayer, prayer) || other.prayer == prayer));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DuaWindow&&(identical(other.type, type) || other.type == type)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.prayer, prayer) || other.prayer == prayer)&&(identical(other.ramadanNight, ramadanNight) || other.ramadanNight == ramadanNight));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,type,start,end,prayer);
+int get hashCode => Object.hash(runtimeType,type,start,end,prayer,ramadanNight);
 
 @override
 String toString() {
-  return 'DuaWindow(type: $type, start: $start, end: $end, prayer: $prayer)';
+  return 'DuaWindow(type: $type, start: $start, end: $end, prayer: $prayer, ramadanNight: $ramadanNight)';
 }
 
 
@@ -249,7 +253,7 @@ abstract mixin class _$DuaWindowCopyWith<$Res> implements $DuaWindowCopyWith<$Re
   factory _$DuaWindowCopyWith(_DuaWindow value, $Res Function(_DuaWindow) _then) = __$DuaWindowCopyWithImpl;
 @override @useResult
 $Res call({
- DuaWindowType type, DateTime start, DateTime end, Prayer? prayer
+ DuaWindowType type, DateTime start, DateTime end, Prayer? prayer, int? ramadanNight
 });
 
 
@@ -266,13 +270,14 @@ class __$DuaWindowCopyWithImpl<$Res>
 
 /// Create a copy of DuaWindow
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? start = null,Object? end = null,Object? prayer = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? start = null,Object? end = null,Object? prayer = freezed,Object? ramadanNight = freezed,}) {
   return _then(_DuaWindow(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as DuaWindowType,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
 as DateTime,prayer: freezed == prayer ? _self.prayer : prayer // ignore: cast_nullable_to_non_nullable
-as Prayer?,
+as Prayer?,ramadanNight: freezed == ramadanNight ? _self.ramadanNight : ramadanNight // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

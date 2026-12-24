@@ -9,17 +9,23 @@ part of 'enabled_windows_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Which windows alert, as switched on the Windows screen. Windows that are
-/// off still show on Home, faded as silent.
+/// off still show on Home, faded as silent. Saved with the windows the app
+/// knew of at the time, so a window added in an update (Ramadan's, Arafah)
+/// starts on, as for a new user, rather than looking switched off.
 
 @ProviderFor(EnabledWindowTypes)
 const enabledWindowTypesProvider = EnabledWindowTypesProvider._();
 
 /// Which windows alert, as switched on the Windows screen. Windows that are
-/// off still show on Home, faded as silent.
+/// off still show on Home, faded as silent. Saved with the windows the app
+/// knew of at the time, so a window added in an update (Ramadan's, Arafah)
+/// starts on, as for a new user, rather than looking switched off.
 final class EnabledWindowTypesProvider
     extends $NotifierProvider<EnabledWindowTypes, Set<DuaWindowType>> {
   /// Which windows alert, as switched on the Windows screen. Windows that are
-  /// off still show on Home, faded as silent.
+  /// off still show on Home, faded as silent. Saved with the windows the app
+  /// knew of at the time, so a window added in an update (Ramadan's, Arafah)
+  /// starts on, as for a new user, rather than looking switched off.
   const EnabledWindowTypesProvider._()
     : super(
         from: null,
@@ -48,10 +54,12 @@ final class EnabledWindowTypesProvider
 }
 
 String _$enabledWindowTypesHash() =>
-    r'd9d3ddf4f38852e69ebec5225e929779a3952802';
+    r'84795d26bf9e73e02dbf61313367dc9b39862da4';
 
 /// Which windows alert, as switched on the Windows screen. Windows that are
-/// off still show on Home, faded as silent.
+/// off still show on Home, faded as silent. Saved with the windows the app
+/// knew of at the time, so a window added in an update (Ramadan's, Arafah)
+/// starts on, as for a new user, rather than looking switched off.
 
 abstract class _$EnabledWindowTypes extends $Notifier<Set<DuaWindowType>> {
   Set<DuaWindowType> build();

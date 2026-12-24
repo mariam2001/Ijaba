@@ -16,6 +16,9 @@ abstract class DuaWindow with _$DuaWindow {
 
     /// The prayer the window belongs to (adhan-to-iqama and after-prayer).
     Prayer? prayer,
+
+    /// For a night of the last ten: which night of Ramadan (21–30).
+    int? ramadanNight,
   }) = _DuaWindow;
 
   /// Whether [moment] falls in the window: start inclusive, end exclusive.

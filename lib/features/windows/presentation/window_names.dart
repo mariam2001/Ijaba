@@ -11,6 +11,10 @@ String windowNameKey(DuaWindowType type) => switch (type) {
   DuaWindowType.fridayHour => LocaleKeys.windows_friday_hour,
   DuaWindowType.morningAdhkar => LocaleKeys.windows_morning_adhkar,
   DuaWindowType.eveningAdhkar => LocaleKeys.windows_evening_adhkar,
+  DuaWindowType.iftar => LocaleKeys.windows_iftar,
+  DuaWindowType.suhoor => LocaleKeys.windows_suhoor,
+  DuaWindowType.qadrNight => LocaleKeys.windows_qadr_night,
+  DuaWindowType.arafah => LocaleKeys.windows_arafah,
 };
 
 String prayerNameKey(Prayer prayer) => switch (prayer) {

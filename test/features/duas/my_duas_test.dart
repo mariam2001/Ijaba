@@ -212,6 +212,13 @@ void main() {
 
       await tester.tap(find.text('اللهم اشف أمي'));
       await tester.pumpAndSettle();
+      // Below the windows to choose from.
+      await tester.scrollUntilVisible(
+        find.text('حذف الدعاء'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('حذف الدعاء'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف'));

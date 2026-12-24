@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:ijaba/core/components/app_switch.dart';
 import 'package:ijaba/core/service/local/cache/simple_cache.dart';
 import 'package:ijaba/core/utils/enums.dart';
 import 'package:ijaba/features/alerts/data/datasource/notification_service.dart';
+import 'package:ijaba/features/windows/presentation/alert_toggles.dart';
 import 'package:ijaba/features/windows/presentation/pages/windows_page.dart';
 import 'package:ijaba/features/windows/presentation/widgets/alert_toggle_row.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -71,7 +74,10 @@ void main() {
       testWidgets('Windows ($language) fits a $phone phone', (tester) async {
         await pumpWindows(tester, size: size, language: language);
 
-        expect(find.byType(AlertToggleRow), findsNWidgets(5));
+        expect(
+          find.byType(AlertToggleRow, skipOffstage: false),
+          findsNWidgets(AlertToggle.values.length),
+        );
         // A RenderFlex overflow is reported as an exception.
         expect(tester.takeException(), isNull);
       });
@@ -79,14 +85,19 @@ void main() {
   }
 
   testWidgets('starts with everything on except after-prayer', (tester) async {
-    await pumpWindows(tester, language: 'en');
+    // Tall enough for every row, Ramadan's and Arafah's too.
+    await pumpWindows(tester, language: 'en', size: const Size(390, 1300));
 
-    expect(find.text('4 of 5 alerts on'), findsOneWidget);
-    expect(find.text('4 / 5'), findsOneWidget);
+    expect(find.text('6 of 7 alerts on'), findsOneWidget);
+    expect(find.text('6 / 7'), findsOneWidget);
     expect(find.text('Silent — no alert'), findsOneWidget);
     expect(
       tester.widgetList<AppSwitch>(find.byType(AppSwitch)).map((s) => s.value),
-      [true, true, false, true, true],
+      [true, true, false, true, true, true, true],
+    );
+    expect(
+      find.text('Before iftar, suhoor, the last ten nights · in Ramadan'),
+      findsOneWidget,
     );
   });
 
@@ -98,12 +109,13 @@ void main() {
 
     await tester.tap(find.text('دبر الصلوات المكتوبة'));
     await tester.pumpAndSettle();
-    expect(find.text('٥ / ٥'), findsOneWidget);
+    expect(find.text('٧ / ٧'), findsOneWidget);
     expect(find.text('تنبيه هادئ بلا صوت'), findsOneWidget);
 
     await tester.tap(find.text('أذكار الصباح والمساء'));
     await tester.pumpAndSettle();
-    expect(find.text('٤ / ٥'), findsOneWidget);
-    expect(cache.read(CacheKey.enabledWindows), isNot(contains('Adhkar')));
+    expect(find.text('٦ / ٧'), findsOneWidget);
+    final saved = jsonDecode(cache.read(CacheKey.enabledWindows)!) as Map;
+    expect(saved['on'], isNot(contains('morningAdhkar')));
   });
 }

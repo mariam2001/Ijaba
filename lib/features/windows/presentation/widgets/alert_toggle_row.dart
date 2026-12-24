@@ -98,5 +98,7 @@ class AlertToggleRow extends StatelessWidget {
       LocaleKeys.alert_control_friday_hour_hint,
     ),
     AlertToggle.adhkar => context.tr(LocaleKeys.alert_control_one_each),
+    AlertToggle.ramadan => context.tr(LocaleKeys.alert_control_ramadan_hint),
+    AlertToggle.arafah => context.tr(LocaleKeys.alert_control_arafah_hint),
   };
 }

@@ -107,14 +107,14 @@ void main() {
     expect(find.text('مفتوحة الآن'), findsOneWidget);
     expect(find.text('١:١٨'), findsOneWidget);
 
-    // Below the reminder, the hero and the etiquette card: the day's rows.
-    // Nothing finished yet: the day's windows gone by are left out, so
-    // only the last third, open (and in the hero card).
+    // Below the reminder, the hero and the etiquette card: the whole day's
+    // rows — those gone by say so, the last third is open.
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(find.text('الثلث الأخير من الليل'), findsWidgets);
     expect(find.text('مفتوحة الآن · حتى ٤:٣٠'), findsOneWidget);
-    expect(find.byType(WindowRow), findsOneWidget);
+    expect(find.text('الظهر · انتهت · ١١:٤٠'), findsOneWidget);
+    expect(find.byType(WindowRow, skipOffstage: false), findsNWidgets(6));
     expect(find.text('تعديل'), findsOneWidget);
   });
 
@@ -128,9 +128,9 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
 
-    // Frame ١٦: three done of the four listed; the adhans gone by are not.
-    expect(find.text('أتممت ٣ من ٤ اليوم'), findsOneWidget);
-    expect(find.byType(WindowRow), findsNWidgets(4));
+    // Frame ١٦: three of the day's windows done (here, of six).
+    expect(find.text('أتممت ٣ من ٦ اليوم'), findsOneWidget);
+    expect(find.byType(WindowRow, skipOffstage: false), findsNWidgets(6));
     // Every tile has its badge, popped in only where finished.
     expect(
       find.byWidgetPredicate((widget) => widget is PopIn && widget.shown),
@@ -191,6 +191,8 @@ void main() {
     tester,
   ) async {
     await pumpHome(tester);
+    // Settled first, so the scroll lands where the button stays.
+    await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('ادعُ الآن'));
     await tester.pumpAndSettle();
@@ -299,7 +301,7 @@ void main() {
       find.byWidgetPredicate((widget) => widget is PopIn && widget.shown),
       findsOneWidget,
     );
-    expect(find.text('أتممت ١ من ١ اليوم'), findsOneWidget);
+    expect(find.text('أتممت ١ من ٦ اليوم'), findsOneWidget);
   });
 
   testWidgets('says so when no windows are left', (tester) async {

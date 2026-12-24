@@ -53,7 +53,7 @@ final class DuaRecordsProvider
   }
 }
 
-String _$duaRecordsHash() => r'c1735c3c22bd9e684dd5a215db6a9f001ad30275';
+String _$duaRecordsHash() => r'19fab66913a0fd3f03a31c4fbd7502faf1136894';
 
 /// The windows whose duas were finished, one record per window and day
 /// (`CacheKey.duaRecords`, on the phone only; never shared, never

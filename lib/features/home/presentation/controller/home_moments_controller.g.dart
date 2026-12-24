@@ -9,18 +9,21 @@ part of 'home_moments_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Which reminder Home's card opens on: the next one each time the app
-/// starts (a keep-alive provider is built once per run).
+/// starts (a keep-alive provider is built once per run). A running count:
+/// the card takes it round its season's set.
 
 @ProviderFor(reminderStart)
 const reminderStartProvider = ReminderStartProvider._();
 
 /// Which reminder Home's card opens on: the next one each time the app
-/// starts (a keep-alive provider is built once per run).
+/// starts (a keep-alive provider is built once per run). A running count:
+/// the card takes it round its season's set.
 
 final class ReminderStartProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
   /// Which reminder Home's card opens on: the next one each time the app
-  /// starts (a keep-alive provider is built once per run).
+  /// starts (a keep-alive provider is built once per run). A running count:
+  /// the card takes it round its season's set.
   const ReminderStartProvider._()
     : super(
         from: null,
@@ -54,7 +57,7 @@ final class ReminderStartProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$reminderStartHash() => r'735e189f3322475e36a65e21c60c2464879913a3';
+String _$reminderStartHash() => r'23e31670499520dd7da8ee3a67100e3d6f8d0172';
 
 /// The welcome card at the end of onboarding (Figma "Warm moments"): shown
 /// on Home the first time after onboarding, until tapped away, and not on

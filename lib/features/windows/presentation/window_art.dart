@@ -9,6 +9,12 @@ AppIcon windowIcon(DuaWindowType type) => switch (type) {
   DuaWindowType.fridayHour => AppIcon.fridayHour,
   DuaWindowType.morningAdhkar => AppIcon.morning,
   DuaWindowType.eveningAdhkar => AppIcon.evening,
+  DuaWindowType.iftar => AppIcon.lantern,
+  // Prayer beads: seeking forgiveness before dawn.
+  DuaWindowType.suhoor => AppIcon.tasbih,
+  // The Quran came down on Laylat al-Qadr (97:1).
+  DuaWindowType.qadrNight => AppIcon.mushaf,
+  DuaWindowType.arafah => AppIcon.duaHands,
 };
 
 /// Each window's illustration for the Home hero card: multicolour art drawn
@@ -21,6 +27,10 @@ String windowIllustration(DuaWindowType type) {
     DuaWindowType.fridayHour => 'friday',
     DuaWindowType.morningAdhkar => 'morning',
     DuaWindowType.eveningAdhkar => 'evening',
+    DuaWindowType.iftar => 'iftar',
+    DuaWindowType.suhoor => 'suhoor',
+    DuaWindowType.qadrNight => 'qadr',
+    DuaWindowType.arafah => 'arafah',
   };
   return 'assets/illustrations/hero_$name.svg';
 }

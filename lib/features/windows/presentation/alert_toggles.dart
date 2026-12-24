@@ -20,7 +20,14 @@ enum AlertToggle {
   adhkar(LocaleKeys.alert_control_adhkar, {
     DuaWindowType.morningAdhkar,
     DuaWindowType.eveningAdhkar,
-  })
+  }),
+  // The seasons: they alert only on their days.
+  ramadan(LocaleKeys.alert_control_ramadan, {
+    DuaWindowType.iftar,
+    DuaWindowType.suhoor,
+    DuaWindowType.qadrNight,
+  }),
+  arafah(LocaleKeys.alert_control_arafah, {DuaWindowType.arafah})
   ;
 
   const AlertToggle(this.titleKey, this.types);
@@ -35,9 +42,11 @@ enum AlertToggle {
   /// Its first window's icon (the adhkar switch shows the morning one).
   AppIcon get icon => windowIcon(types.first);
 
-  Color tileColor(AppColors colors) =>
-      this == adhkar ? colors.honeyPale : colors.greenPale;
+  /// Honey for the adhkar and Ramadan's lantern, green otherwise.
+  bool get _honey => this == adhkar || this == ramadan;
 
-  Color iconColor(AppColors colors) =>
-      this == adhkar ? colors.honey : colors.greenInk;
+  Color tileColor(AppColors colors) =>
+      _honey ? colors.honeyPale : colors.greenPale;
+
+  Color iconColor(AppColors colors) => _honey ? colors.honey : colors.greenInk;
 }

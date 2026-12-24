@@ -1,17 +1,18 @@
 import 'package:ijaba/core/service/local/cache/simple_cache.dart';
 import 'package:ijaba/core/utils/enums.dart';
-import 'package:ijaba/features/home/data/reminders.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'home_moments_controller.g.dart';
 
 /// Which reminder Home's card opens on: the next one each time the app
-/// starts (a keep-alive provider is built once per run).
+/// starts (a keep-alive provider is built once per run). A running count:
+/// the card takes it round its season's set.
 @Riverpod(keepAlive: true)
 int reminderStart(Ref ref) {
   final cache = ref.read(SimpleCache.provider);
   final last = int.tryParse(cache.read(CacheKey.reminderIndex) ?? '') ?? -1;
-  final next = (last + 1) % reminders.length;
+  // Kept small; still steps through any set in turn.
+  final next = (last + 1) % 1000;
   cache.write(CacheKey.reminderIndex, '$next');
   return next;
 }

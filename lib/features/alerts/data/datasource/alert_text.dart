@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/alerts/data/model/planned_alert.dart';
 import 'package:ijaba/features/prayer_times/data/model/prayer.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
@@ -12,7 +13,13 @@ typedef Translate =
 /// Builds a notification's title and body. Translation and time formatting
 /// are injected so the wording can be unit-tested.
 class AlertText {
-  const AlertText({required this.translate, required this.formatTime});
+  const AlertText({
+    required this.translate,
+    required this.formatTime,
+    this.formatNumber = _plain,
+  });
+
+  static String _plain(int number) => '$number';
 
   /// The app's wiring: easy_localization strings and the locale's clock
   /// format (e.g. "٢:٤١ ص" in Arabic, "2:41 AM" in English).
@@ -20,10 +27,15 @@ class AlertText {
     translate: (key, {namedArgs}) => key.tr(namedArgs: namedArgs),
     formatTime: (instant) =>
         DateFormat.jm(localeName).format(instant.toLocal()),
+    formatNumber: (number) =>
+        localizedDigits(number, localeName.split(RegExp('[_-]')).first),
   );
 
   final Translate translate;
   final String Function(DateTime instant) formatTime;
+
+  /// "٢٧" in Arabic.
+  final String Function(int number) formatNumber;
 
   String title(PlannedAlert alert) => switch (_warm(alert)) {
     DuaWindowType.lastThirdOfNight => translate(
@@ -35,8 +47,24 @@ class AlertText {
     DuaWindowType.morningAdhkar => translate(
       LocaleKeys.warm_alerts_morning_title,
     ),
+    DuaWindowType.iftar => translate(LocaleKeys.warm_alerts_iftar_title),
+    DuaWindowType.suhoor => translate(LocaleKeys.warm_alerts_suhoor_title),
+    DuaWindowType.qadrNight => _qadrTitle(alert.windows.single),
+    DuaWindowType.arafah => translate(LocaleKeys.warm_alerts_arafah_title),
     _ => alert.windows.map(_label).join(' · '),
   };
+
+  /// "الليلة ٢٧ — ليلة وترية": the odd nights are where Laylat al-Qadr is
+  /// sought.
+  String _qadrTitle(DuaWindow window) {
+    final night = window.ramadanNight ?? 21;
+    return translate(
+      night.isOdd
+          ? LocaleKeys.warm_alerts_qadr_odd_title
+          : LocaleKeys.warm_alerts_qadr_title,
+      namedArgs: {'night': formatNumber(night)},
+    );
+  }
 
   /// The windows with the design's warm wording (Figma ١٧), when an alert
   /// is for one of them alone; others keep the plain "name · time".
@@ -46,7 +74,11 @@ class AlertText {
     return switch (type) {
       DuaWindowType.lastThirdOfNight ||
       DuaWindowType.fridayHour ||
-      DuaWindowType.morningAdhkar => type,
+      DuaWindowType.morningAdhkar ||
+      DuaWindowType.iftar ||
+      DuaWindowType.suhoor ||
+      DuaWindowType.qadrNight ||
+      DuaWindowType.arafah => type,
       _ => null,
     };
   }
@@ -67,6 +99,14 @@ class AlertText {
         return translate(LocaleKeys.warm_alerts_friday_body);
       case DuaWindowType.morningAdhkar:
         return translate(LocaleKeys.warm_alerts_morning_body);
+      case DuaWindowType.iftar:
+        return translate(LocaleKeys.warm_alerts_iftar_body);
+      case DuaWindowType.suhoor:
+        return translate(LocaleKeys.warm_alerts_suhoor_body);
+      case DuaWindowType.qadrNight:
+        return translate(LocaleKeys.warm_alerts_qadr_body);
+      case DuaWindowType.arafah:
+        return translate(LocaleKeys.warm_alerts_arafah_body);
       case _:
     }
     final window = alert.windows.first;

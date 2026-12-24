@@ -104,7 +104,11 @@ class IqamaSheet extends ConsumerWidget {
               controller.nudgeAfterPrayerDuration,
             ),
           ),
-          if (config != const WindowConfig())
+          if (config !=
+              const WindowConfig().copyWith(
+                iftarLead: config.iftarLead,
+                suhoorLead: config.suhoorLead,
+              ))
             TextButton(
               onPressed: controller.reset,
               child: Text(context.tr(LocaleKeys.settings_reset)),

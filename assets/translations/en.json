@@ -37,7 +37,13 @@
     },
     "done_today": "Done today",
     "done_at": "at {time}",
-    "done_count": "{done} of {total} done today"
+    "done_count": "{done} of {total} done today",
+    "ended": "Ended · {time}",
+    "iftar_hint": "A fasting person's dua is not turned back",
+    "suhoor_hint": "Take suhoor — there is blessing in it",
+    "qadr_night": "Night {night}",
+    "odd_night": "an odd night",
+    "arafah_hint": "The best dua is on the Day of Arafah"
   },
   "splash": {
     "verse": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ"
@@ -127,7 +133,11 @@
     "after_prayer": "After the obligatory prayer",
     "friday_hour": "The hour of response",
     "morning_adhkar": "Morning adhkar",
-    "evening_adhkar": "Evening adhkar"
+    "evening_adhkar": "Evening adhkar",
+    "iftar": "Before iftar",
+    "suhoor": "Suhoor time",
+    "qadr_night": "The last ten nights",
+    "arafah": "The Day of Arafah"
   },
   "alert_control": {
     "title": "Windows of response",
@@ -143,7 +153,11 @@
     "quiet_alert": "A quiet alert, no sound",
     "friday_hour_hint": "Last hour before maghrib",
     "one_each": "One alert for each",
-    "footer": "Every window you turn off frees a scheduled alert — so only what matters reaches you."
+    "footer": "Every window you turn off frees a scheduled alert — so only what matters reaches you.",
+    "ramadan": "Ramadan",
+    "ramadan_hint": "Before iftar, suhoor, the last ten nights · in Ramadan",
+    "arafah": "The Day of Arafah",
+    "arafah_hint": "9 Dhul Hijjah"
   },
   "dua": {
     "position": "{index} of {total}",
@@ -227,7 +241,25 @@
     "after_prayer_length": "After-prayer window (minutes)",
     "defaults": "Default",
     "custom": "Custom",
-    "reset": "Reset to default"
+    "reset": "Reset to default",
+    "hijri": "Hijri date",
+    "hijri_umm_al_qura": "Umm al-Qura",
+    "hijri_hint": "If Ramadan begins in your country a day before or after the Umm al-Qura calendar, adjust the date so it begins with it.",
+    "hijri_adjust": "Adjust",
+    "hijri_today": "Today: {date}",
+    "ramadan_times": "Ramadan times",
+    "ramadan_times_hint": "Used in Ramadan only.",
+    "iftar_lead": "Before iftar",
+    "iftar_lead_caption": "minutes before Maghrib",
+    "suhoor_lead": "Suhoor time",
+    "suhoor_lead_caption": "minutes before Fajr",
+    "preview": "Preview seasons (developer)",
+    "preview_off": "No preview",
+    "preview_ramadan": "Ramadan day 1",
+    "preview_night27": "Night 27 of Ramadan",
+    "preview_eid": "Eid",
+    "preview_arafah": "The Day of Arafah",
+    "ramadan_times_value": "{iftar} & {suhoor} min"
   },
   "alerts": {
     "channel": "Dua windows",
@@ -254,7 +286,19 @@
     "9": "Ramadan",
     "10": "Shawwal",
     "11": "Dhul-Qada",
-    "12": "Dhul-Hijja"
+    "12": "Dhul-Hijja",
+    "m1": "Muharram",
+    "m2": "Safar",
+    "m3": "Rabi' al-Awwal",
+    "m4": "Rabi' al-Akhir",
+    "m5": "Jumada al-Ula",
+    "m6": "Jumada al-Akhirah",
+    "m7": "Rajab",
+    "m8": "Sha'ban",
+    "m9": "Ramadan",
+    "m10": "Shawwal",
+    "m11": "Dhul Qa'dah",
+    "m12": "Dhul Hijjah"
   },
   "tabs": {
     "home": "Today",
@@ -292,7 +336,10 @@
     "date": "{weekday}, {month} {day}",
     "reminder_label": "A reminder · new each time you open the app",
     "etiquette_title": "Do you know the etiquette of dua?",
-    "etiquette_subtitle": "{count} manners from the Prophet's ﷺ guidance that bring you closer to an answer",
+    "etiquette_subtitle": {
+      "one": "{} manner from the Prophet's ﷺ guidance that brings you closer to an answer",
+      "other": "{} manners from the Prophet's ﷺ guidance that bring you closer to an answer"
+    },
     "welcome_title": "Welcome to Ijaba",
     "welcome_body": "We ask Allah to make this app a means to an answered dua for you and those you love."
   },
@@ -302,7 +349,35 @@
     "call_source": "Ghafir 40:60",
     "call_meaning": "And your Lord says: Call upon Me; I will answer you.",
     "humbly_source": "Al-A'raf 7:55",
-    "humbly_meaning": "Call upon your Lord humbly and in secret."
+    "humbly_meaning": "Call upon your Lord humbly and in secret.",
+    "worship_source": "At-Tirmidhi, Abu Dawud",
+    "worship_meaning": "Supplication is worship.",
+    "ease_source": "At-Tirmidhi",
+    "ease_meaning": "Whoever would like Allah to answer him in hardship and distress, let him supplicate much in times of ease.",
+    "decree_source": "At-Tirmidhi",
+    "decree_meaning": "Nothing turns back the decree but supplication.",
+    "month_source": "Al-Baqarah 2:185",
+    "month_meaning": "The month of Ramadan, in which the Quran was sent down — a guidance for people, and clear proofs of guidance and the criterion.",
+    "near_full_source": "Al-Baqarah 2:186",
+    "near_full_meaning": "And when My servants ask you about Me — I am near. I answer the call of the caller when he calls upon Me.",
+    "gates_source": "Al-Bukhari",
+    "gates_meaning": "When the month of Ramadan begins, the gates of heaven are opened, the gates of Hell are closed, and the devils are chained.",
+    "fasting_source": "Al-Bayhaqi; hasan (al-Albani)",
+    "fasting_meaning": "Three supplications are not turned back: a parent's for their child, the fasting person's, and the traveller's.",
+    "suhoor_source": "Al-Bukhari",
+    "suhoor_meaning": "Take suhoor, for there is blessing in it.",
+    "sahar_source": "Adh-Dhariyat 51:18",
+    "sahar_meaning": "And before dawn they would seek forgiveness.",
+    "forgiven_source": "Al-Bukhari",
+    "forgiven_meaning": "Whoever fasts Ramadan out of faith and hope of reward, his past sins are forgiven.",
+    "qadr_source": "Al-Qadr 97:3",
+    "qadr_meaning": "The Night of Decree is better than a thousand months.",
+    "odd_source": "Al-Bukhari",
+    "odd_meaning": "Seek Laylat al-Qadr in the odd nights of the last ten of Ramadan.",
+    "qiyam_source": "Al-Bukhari",
+    "qiyam_meaning": "Whoever stands in prayer on Laylat al-Qadr out of faith and hope of reward, his past sins are forgiven.",
+    "arafah_source": "At-Tirmidhi; hasan (al-Albani)",
+    "arafah_meaning": "The best supplication is that of the Day of Arafah."
   },
   "completion": {
     "title": "May Allah accept it from you",
@@ -347,7 +422,7 @@
     "others_body": "The angel appointed to you says: “Amin, and the same for you.”",
     "others_source": "Muslim",
     "times_title": "Seek out the times of answer",
-    "times_body": "The last third of the night, between adhan and iqama, and the Friday hour — and Ijaba reminds you of them.",
+    "times_body": "The last third of the night, between the adhan and the iqama, the hour on Friday, while fasting, and the Day of Arafah — and Ijaba reminds you of them.",
     "times_source": "",
     "haste_title": "Impatience",
     "haste_body": "“You are answered as long as you are not impatient, saying: I prayed and was not answered.”",
@@ -361,7 +436,13 @@
     "kept_title": "Your dua is never lost",
     "kept_body": "“No Muslim makes a dua with no sin or cutting of family ties in it but Allah gives him one of three: He answers it soon, or saves it for him in the Hereafter, or turns away from him an equal harm.”",
     "kept_source": "Musnad Ahmad",
-    "verify": "Sources to be reviewed before release"
+    "verify": "Sources to be reviewed before release",
+    "ease_title": "Supplicate much in times of ease",
+    "ease_body": "\"Whoever would like Allah to answer him in hardship and distress, let him supplicate much in times of ease.\"",
+    "ease_source": "At-Tirmidhi",
+    "fasting_title": "Make the most of your fast",
+    "fasting_body": "\"Three supplications are not turned back: a parent's for their child, the fasting person's, and the traveller's.\"",
+    "fasting_source": "Al-Bayhaqi; hasan (al-Albani)"
   },
   "warm_alerts": {
     "last_third_title": "The last third has begun 🌙",
@@ -370,7 +451,16 @@
     "friday_title": "The hour of response this Friday",
     "friday_body": "The last hour before Maghrib — an hour when acceptance is hoped for, so don't miss it.",
     "morning_title": "Morning remembrance ☀️",
-    "morning_body": "Your morning adhkar await — a few minutes that guard your day, by Allah's leave."
+    "morning_body": "Your morning adhkar await — a few minutes that guard your day, by Allah's leave.",
+    "iftar_title": "Before iftar",
+    "iftar_body": "A fasting person's dua is not turned back — make dua before you break your fast",
+    "suhoor_title": "Suhoor time",
+    "suhoor_body": "Take suhoor, there is blessing in it — and seek forgiveness before dawn",
+    "qadr_title": "Night {night} of the last ten",
+    "qadr_odd_title": "Night {night} — an odd night",
+    "qadr_body": "Seek Laylat al-Qadr — \"O Allah, You are Pardoning and love to pardon, so pardon me\"",
+    "arafah_title": "The Day of Arafah",
+    "arafah_body": "\"The best supplication is that of the Day of Arafah\" — make plenty of dua today"
   },
   "week": {
     "title": "Your week with dua",
@@ -398,5 +488,24 @@
   },
   "credit": {
     "made_by": "Made with care by"
+  },
+  "season": {
+    "ramadan_title": "Ramadan Mubarak",
+    "ramadan_body": "Ijaba is with you this month: before iftar, before dawn, and through the last ten nights.",
+    "last_ten_title": "The last ten nights",
+    "last_ten_body": "\"Seek Laylat al-Qadr in the odd nights of the last ten of Ramadan\" — al-Bukhari",
+    "eid_title": "Eid Mubarak",
+    "eid_body": "May Allah accept from us and from you.",
+    "arafah_title": "The Day of Arafah",
+    "arafah_body": "\"The best supplication is that of the Day of Arafah\" — at-Tirmidhi. Make plenty of dua today.",
+    "dismiss": "Hide"
+  },
+  "ramadan_tracker": {
+    "title": "Your Ramadan with dua",
+    "count": "{done} of {total}",
+    "last_ten": "The last ten",
+    "line": "\"Whoever fasts Ramadan out of faith and hope of reward, his past sins are forgiven\" — al-Bukhari",
+    "line_last_ten": "\"The Night of Decree is better than a thousand months\" — Al-Qadr 97:3",
+    "day": "Day {day}"
   }
 }

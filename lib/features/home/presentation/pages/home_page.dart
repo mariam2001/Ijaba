@@ -10,6 +10,7 @@ import 'package:ijaba/core/components/motion.dart';
 import 'package:ijaba/core/controllers/clock_controller.dart';
 import 'package:ijaba/core/utils/localized_digits.dart';
 import 'package:ijaba/features/alerts/data/datasource/alert_planner.dart';
+import 'package:ijaba/features/home/data/reminders.dart';
 import 'package:ijaba/features/home/presentation/controller/home_greeting_controller.dart';
 import 'package:ijaba/features/home/presentation/controller/home_moments_controller.dart';
 import 'package:ijaba/features/home/presentation/widgets/home_header.dart';
@@ -19,8 +20,12 @@ import 'package:ijaba/features/home/presentation/widgets/window_hero_card.dart';
 import 'package:ijaba/features/home/presentation/widgets/window_row.dart';
 import 'package:ijaba/features/progress/data/model/dua_record.dart';
 import 'package:ijaba/features/progress/data/model/dua_week.dart';
+import 'package:ijaba/features/progress/data/model/ramadan_month.dart';
 import 'package:ijaba/features/progress/presentation/controller/dua_records_controller.dart';
+import 'package:ijaba/features/progress/presentation/widgets/ramadan_tracker.dart';
 import 'package:ijaba/features/progress/presentation/widgets/week_tracker.dart';
+import 'package:ijaba/features/seasons/presentation/controller/seasons_controller.dart';
+import 'package:ijaba/features/seasons/presentation/season_card.dart';
 import 'package:ijaba/features/windows/data/model/dua_window.dart';
 import 'package:ijaba/features/windows/presentation/controller/enabled_windows_controller.dart';
 import 'package:ijaba/features/windows/presentation/controller/today_windows_controller.dart';
@@ -39,6 +44,12 @@ class HomePage extends ConsumerWidget {
     final welcome = ref.watch(welcomeCardProvider);
     final records = ref.watch(duaRecordsProvider);
     final language = context.locale.languageCode;
+    // Ramadan, its last ten, Eid, Arafah: by the user's Hijri calendar.
+    final season = ref.watch(seasonTodayProvider);
+    final seasonCard = SeasonCard.of(
+      season,
+      ref.watch(dismissedSeasonCardsProvider),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -61,19 +72,44 @@ class HomePage extends ConsumerWidget {
               ),
               SizedBox(height: 16.h),
             ],
+            if (seasonCard case (final card, final id)) ...[
+              Reveal(
+                delay: const Duration(milliseconds: 40),
+                child: NoticeCardView(
+                  title: context.tr(card.titleKey),
+                  body: context.tr(card.bodyKey),
+                  onDismiss: () => ref
+                      .read(dismissedSeasonCardsProvider.notifier)
+                      .dismiss(id),
+                ),
+              ),
+              SizedBox(height: 16.h),
+            ],
             Reveal(
               delay: const Duration(milliseconds: 60),
-              child: ReminderCard(start: ref.watch(reminderStartProvider)),
+              child: ReminderCard(
+                start: ref.watch(reminderStartProvider),
+                items: remindersFor(season),
+              ),
             ),
             SizedBox(height: 16.h),
-            // Figma ١٨: the week, lit by the days duas were finished.
+            // Figma ١٨: the week, lit by the days duas were finished — in
+            // Ramadan, the month.
             Reveal(
               delay: const Duration(milliseconds: 85),
               // A day lit on the Dua screen pops in when Home shows again.
               child: PlayOnScreen(
-                child: WeekTracker(
-                  week: DuaWeek(now, ref.watch(duaDaysProvider)),
-                ),
+                child: season.fasting
+                    ? RamadanTracker(
+                        month: RamadanMonth(
+                          season: season,
+                          calendar: ref.watch(seasonCalendarProvider),
+                          doneDays: ref.watch(duaDaysProvider),
+                        ),
+                      )
+                    : WeekTracker(
+                        week: DuaWeek(now, ref.watch(duaDaysProvider)),
+                      ),
               ),
             ),
             SizedBox(height: 16.h),
@@ -86,17 +122,17 @@ class HomePage extends ConsumerWidget {
               ],
               error: (error, _) => [ErrorView(error: error)],
               data: (today) {
-                // The day's windows still to end, and those finished (✓)
-                // even once they have.
-                final rows = <(DuaWindow, DuaRecord?)>[];
-                for (final window in today.windows) {
-                  final done = records
-                      .where((record) => record.isFor(window, today.day))
-                      .firstOrNull;
-                  if (done != null || window.end.isAfter(now)) {
-                    rows.add((window, done));
-                  }
-                }
+                // The whole day's windows, each with its record (✓) if
+                // finished.
+                final rows = <(DuaWindow, DuaRecord?)>[
+                  for (final window in today.windows)
+                    (
+                      window,
+                      records
+                          .where((record) => record.isFor(window, today.day))
+                          .firstOrNull,
+                    ),
+                ];
                 final finished = rows.where((row) => row.$2 != null).length;
                 return [
                   if (today.hero.isNotEmpty)

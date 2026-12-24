@@ -18,7 +18,9 @@ mixin _$WindowConfig {
  Map<Prayer, Duration> get iqamaDelays;/// Length of the congregational prayer; the after-prayer window opens
 /// when it ends (iqama + this).
  Duration get prayerDuration;/// How long the after-prayer window stays open.
- Duration get afterPrayerDuration;
+ Duration get afterPrayerDuration;/// Ramadan: how long before Maghrib "قبيل الإفطار" opens.
+ Duration get iftarLead;/// Ramadan: how long before Fajr the suhoor window opens.
+ Duration get suhoorLead;
 /// Create a copy of WindowConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +31,16 @@ $WindowConfigCopyWith<WindowConfig> get copyWith => _$WindowConfigCopyWithImpl<W
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WindowConfig&&const DeepCollectionEquality().equals(other.iqamaDelays, iqamaDelays)&&(identical(other.prayerDuration, prayerDuration) || other.prayerDuration == prayerDuration)&&(identical(other.afterPrayerDuration, afterPrayerDuration) || other.afterPrayerDuration == afterPrayerDuration));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WindowConfig&&const DeepCollectionEquality().equals(other.iqamaDelays, iqamaDelays)&&(identical(other.prayerDuration, prayerDuration) || other.prayerDuration == prayerDuration)&&(identical(other.afterPrayerDuration, afterPrayerDuration) || other.afterPrayerDuration == afterPrayerDuration)&&(identical(other.iftarLead, iftarLead) || other.iftarLead == iftarLead)&&(identical(other.suhoorLead, suhoorLead) || other.suhoorLead == suhoorLead));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(iqamaDelays),prayerDuration,afterPrayerDuration);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(iqamaDelays),prayerDuration,afterPrayerDuration,iftarLead,suhoorLead);
 
 @override
 String toString() {
-  return 'WindowConfig(iqamaDelays: $iqamaDelays, prayerDuration: $prayerDuration, afterPrayerDuration: $afterPrayerDuration)';
+  return 'WindowConfig(iqamaDelays: $iqamaDelays, prayerDuration: $prayerDuration, afterPrayerDuration: $afterPrayerDuration, iftarLead: $iftarLead, suhoorLead: $suhoorLead)';
 }
 
 
@@ -49,7 +51,7 @@ abstract mixin class $WindowConfigCopyWith<$Res>  {
   factory $WindowConfigCopyWith(WindowConfig value, $Res Function(WindowConfig) _then) = _$WindowConfigCopyWithImpl;
 @useResult
 $Res call({
- Map<Prayer, Duration> iqamaDelays, Duration prayerDuration, Duration afterPrayerDuration
+ Map<Prayer, Duration> iqamaDelays, Duration prayerDuration, Duration afterPrayerDuration, Duration iftarLead, Duration suhoorLead
 });
 
 
@@ -66,11 +68,13 @@ class _$WindowConfigCopyWithImpl<$Res>
 
 /// Create a copy of WindowConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? iqamaDelays = null,Object? prayerDuration = null,Object? afterPrayerDuration = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? iqamaDelays = null,Object? prayerDuration = null,Object? afterPrayerDuration = null,Object? iftarLead = null,Object? suhoorLead = null,}) {
   return _then(_self.copyWith(
 iqamaDelays: null == iqamaDelays ? _self.iqamaDelays : iqamaDelays // ignore: cast_nullable_to_non_nullable
 as Map<Prayer, Duration>,prayerDuration: null == prayerDuration ? _self.prayerDuration : prayerDuration // ignore: cast_nullable_to_non_nullable
 as Duration,afterPrayerDuration: null == afterPrayerDuration ? _self.afterPrayerDuration : afterPrayerDuration // ignore: cast_nullable_to_non_nullable
+as Duration,iftarLead: null == iftarLead ? _self.iftarLead : iftarLead // ignore: cast_nullable_to_non_nullable
+as Duration,suhoorLead: null == suhoorLead ? _self.suhoorLead : suhoorLead // ignore: cast_nullable_to_non_nullable
 as Duration,
   ));
 }
@@ -156,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration,  Duration iftarLead,  Duration suhoorLead)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WindowConfig() when $default != null:
-return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration);case _:
+return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration,_that.iftarLead,_that.suhoorLead);case _:
   return orElse();
 
 }
@@ -177,10 +181,10 @@ return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration,  Duration iftarLead,  Duration suhoorLead)  $default,) {final _that = this;
 switch (_that) {
 case _WindowConfig():
-return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration);case _:
+return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration,_that.iftarLead,_that.suhoorLead);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +201,10 @@ return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<Prayer, Duration> iqamaDelays,  Duration prayerDuration,  Duration afterPrayerDuration,  Duration iftarLead,  Duration suhoorLead)?  $default,) {final _that = this;
 switch (_that) {
 case _WindowConfig() when $default != null:
-return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration);case _:
+return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration,_that.iftarLead,_that.suhoorLead);case _:
   return null;
 
 }
@@ -212,7 +216,7 @@ return $default(_that.iqamaDelays,_that.prayerDuration,_that.afterPrayerDuration
 
 
 class _WindowConfig extends WindowConfig {
-  const _WindowConfig({final  Map<Prayer, Duration> iqamaDelays = const <Prayer, Duration>{Prayer.fajr : Duration(minutes: 20), Prayer.dhuhr : Duration(minutes: 15), Prayer.asr : Duration(minutes: 15), Prayer.maghrib : Duration(minutes: 10), Prayer.isha : Duration(minutes: 15)}, this.prayerDuration = const Duration(minutes: 10), this.afterPrayerDuration = const Duration(minutes: 20)}): _iqamaDelays = iqamaDelays,super._();
+  const _WindowConfig({final  Map<Prayer, Duration> iqamaDelays = const <Prayer, Duration>{Prayer.fajr : Duration(minutes: 20), Prayer.dhuhr : Duration(minutes: 15), Prayer.asr : Duration(minutes: 15), Prayer.maghrib : Duration(minutes: 10), Prayer.isha : Duration(minutes: 15)}, this.prayerDuration = const Duration(minutes: 10), this.afterPrayerDuration = const Duration(minutes: 20), this.iftarLead = const Duration(minutes: 30), this.suhoorLead = const Duration(minutes: 30)}): _iqamaDelays = iqamaDelays,super._();
   
 
 /// Time from the adhan to the iqama.
@@ -229,6 +233,10 @@ class _WindowConfig extends WindowConfig {
 @override@JsonKey() final  Duration prayerDuration;
 /// How long the after-prayer window stays open.
 @override@JsonKey() final  Duration afterPrayerDuration;
+/// Ramadan: how long before Maghrib "قبيل الإفطار" opens.
+@override@JsonKey() final  Duration iftarLead;
+/// Ramadan: how long before Fajr the suhoor window opens.
+@override@JsonKey() final  Duration suhoorLead;
 
 /// Create a copy of WindowConfig
 /// with the given fields replaced by the non-null parameter values.
@@ -240,16 +248,16 @@ _$WindowConfigCopyWith<_WindowConfig> get copyWith => __$WindowConfigCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WindowConfig&&const DeepCollectionEquality().equals(other._iqamaDelays, _iqamaDelays)&&(identical(other.prayerDuration, prayerDuration) || other.prayerDuration == prayerDuration)&&(identical(other.afterPrayerDuration, afterPrayerDuration) || other.afterPrayerDuration == afterPrayerDuration));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WindowConfig&&const DeepCollectionEquality().equals(other._iqamaDelays, _iqamaDelays)&&(identical(other.prayerDuration, prayerDuration) || other.prayerDuration == prayerDuration)&&(identical(other.afterPrayerDuration, afterPrayerDuration) || other.afterPrayerDuration == afterPrayerDuration)&&(identical(other.iftarLead, iftarLead) || other.iftarLead == iftarLead)&&(identical(other.suhoorLead, suhoorLead) || other.suhoorLead == suhoorLead));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_iqamaDelays),prayerDuration,afterPrayerDuration);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_iqamaDelays),prayerDuration,afterPrayerDuration,iftarLead,suhoorLead);
 
 @override
 String toString() {
-  return 'WindowConfig(iqamaDelays: $iqamaDelays, prayerDuration: $prayerDuration, afterPrayerDuration: $afterPrayerDuration)';
+  return 'WindowConfig(iqamaDelays: $iqamaDelays, prayerDuration: $prayerDuration, afterPrayerDuration: $afterPrayerDuration, iftarLead: $iftarLead, suhoorLead: $suhoorLead)';
 }
 
 
@@ -260,7 +268,7 @@ abstract mixin class _$WindowConfigCopyWith<$Res> implements $WindowConfigCopyWi
   factory _$WindowConfigCopyWith(_WindowConfig value, $Res Function(_WindowConfig) _then) = __$WindowConfigCopyWithImpl;
 @override @useResult
 $Res call({
- Map<Prayer, Duration> iqamaDelays, Duration prayerDuration, Duration afterPrayerDuration
+ Map<Prayer, Duration> iqamaDelays, Duration prayerDuration, Duration afterPrayerDuration, Duration iftarLead, Duration suhoorLead
 });
 
 
@@ -277,11 +285,13 @@ class __$WindowConfigCopyWithImpl<$Res>
 
 /// Create a copy of WindowConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? iqamaDelays = null,Object? prayerDuration = null,Object? afterPrayerDuration = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? iqamaDelays = null,Object? prayerDuration = null,Object? afterPrayerDuration = null,Object? iftarLead = null,Object? suhoorLead = null,}) {
   return _then(_WindowConfig(
 iqamaDelays: null == iqamaDelays ? _self._iqamaDelays : iqamaDelays // ignore: cast_nullable_to_non_nullable
 as Map<Prayer, Duration>,prayerDuration: null == prayerDuration ? _self.prayerDuration : prayerDuration // ignore: cast_nullable_to_non_nullable
 as Duration,afterPrayerDuration: null == afterPrayerDuration ? _self.afterPrayerDuration : afterPrayerDuration // ignore: cast_nullable_to_non_nullable
+as Duration,iftarLead: null == iftarLead ? _self.iftarLead : iftarLead // ignore: cast_nullable_to_non_nullable
+as Duration,suhoorLead: null == suhoorLead ? _self.suhoorLead : suhoorLead // ignore: cast_nullable_to_non_nullable
 as Duration,
   ));
 }
